@@ -47,6 +47,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .links a { color: var(--muted); white-space: nowrap; font-weight: 500; font-size: 15px; }
 .links a:hover { color: var(--ink); text-decoration: none; }
 .links a[aria-current="page"] { color: var(--ink); }
+@media (max-width: 600px) { .top .in { flex-wrap: wrap; row-gap: 6px; } .links { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 6px 16px; overflow: visible; } .links a { font-size: 14px; } }
 .foot { border-top: 1px solid var(--line); margin-top: 40px; }
 .foot .in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-block: 26px; color: var(--muted); font-size: 14px; }
 .fl { display: flex; gap: 20px; }

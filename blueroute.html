@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600&display=swap"></noscript>
 <style>
 :root {
   --bg: #ffffff; --ink: #14202e; --text: #2a3542; --muted: #66707c; --line: #e8e4de; --soft: #faf8f5;
@@ -47,6 +47,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .links a { color: var(--muted); white-space: nowrap; font-weight: 500; font-size: 15px; }
 .links a:hover { color: var(--ink); text-decoration: none; }
 .links a[aria-current="page"] { color: var(--ink); }
+@media (max-width: 600px) { .top .in { flex-wrap: wrap; row-gap: 6px; } .links { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 6px 16px; overflow: visible; } .links a { font-size: 14px; } }
 .foot { border-top: 1px solid var(--line); margin-top: 40px; }
 .foot .in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-block: 26px; color: var(--muted); font-size: 14px; }
 .fl { display: flex; gap: 20px; }
@@ -322,9 +323,38 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 /* pages: blue-route and the BOOM example */
 .pagehead .eyebrow { margin-bottom: 10px; }
 .band .lead + .lead { margin-top: -6px; }
-.route-demo { position: relative; width: 100%; max-width: 760px; margin: 28px auto 0; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); box-shadow: var(--shadow); overflow: hidden; outline: none; }
-.route-demo video { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; background: #06080e; }
+.route-demo { position: relative; width: 100%; max-width: 760px; margin: 28px auto 0; border: 1px solid var(--line); border-radius: 16px; background: #06080e; box-shadow: var(--shadow); overflow: hidden; outline: none; }
 .route-demo:focus-visible { box-shadow: 0 0 0 3px var(--wash), var(--shadow); }
+.rd-stage { position: relative; aspect-ratio: 1 / 1; background: #06080e; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.route-demo.zoomed .rd-stage { touch-action: none; }
+.rd-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.route-demo.zoomed canvas { cursor: grab; }
+.rd-video { display: block; width: 100%; aspect-ratio: 1 / 1; background: #06080e; }
+.rd-hud { position: absolute; top: 10px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; color: #e9eef5; font: 500 12px/1.3 var(--ui); }
+.rd-hud > span { background: rgba(6,8,14,.72); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+.rd-hl { left: 10px; align-items: flex-start; } .rd-hr { right: 10px; align-items: flex-end; }
+.rd-time { font: 600 22px/1.1 var(--head) !important; min-width: 4.4em; }
+.rd-phase { color: #ffd86a; }
+.rd-hr em { font-style: normal; color: #8d97a4; margin-right: 6px; } .rd-hr b { color: #fff; font-weight: 600; }
+.rd-legend { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 12px; padding: 5px 9px; border-radius: 8px; background: rgba(6,8,14,.72); border: 1px solid rgba(255,255,255,.08); color: #c9d0d9; font: 500 12px var(--ui); pointer-events: none; }
+.rd-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.rd-final { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: 10px; background: rgba(6,8,14,.86); border: 1px solid rgba(255,255,255,.12); color: #fff; font: 600 15px var(--ui); white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.rd-final.on { opacity: 1; }
+.rd-wait { position: absolute; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 8px; background: rgba(6,8,14,.8); color: #c9d0d9; font: 500 12px var(--ui); }
+.rd-bigplay { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(6,8,14,.7); color: #fff; cursor: pointer; }
+.route-demo.ended .rd-bigplay { top: 66%; }
+.rd-bigplay svg { width: 26px; height: 26px; margin-left: 4px; } .rd-bigplay path { fill: currentColor; }
+.rd-bigplay[hidden], .rd-wait[hidden] { display: none; }
+.rd-bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); background: var(--soft); }
+.rd-btn { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.rd-btn:hover { border-color: var(--accent); color: var(--accent); }
+.rd-btn path { fill: currentColor; } .rd-btn .i-pause { display: none; }
+.route-demo.playing .rd-btn .i-play { display: none; } .route-demo.playing .rd-btn .i-pause { display: inline; }
+.rd-scrub { flex: 1; -webkit-appearance: none; appearance: none; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--bands, var(--bg)); opacity: .9; cursor: pointer; margin: 0; }
+.rd-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 22px; background: var(--ink); border-radius: 2px; }
+.rd-scrub::-moz-range-thumb { width: 4px; height: 22px; background: var(--ink); border: 0; border-radius: 2px; }
+.rd-hint { flex: none; color: var(--muted); font-size: 12px; }
+@media (max-width: 560px) { .rd-time { font-size: 17px !important; } .rd-hud { font-size: 11px; } .rd-legend { gap: 8px; font-size: 11px; } .rd-hint { display: none; } .rd-final { font-size: 13px; white-space: normal; text-align: center; width: 80%; } }
 .cap { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: 90ch; }
 .band .tablewrap { margin: 28px 0 0; }
 .tablewrap td.r, .tablewrap th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -360,9 +390,415 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 <section class="band"><div class="in">
   <p class="eyebrow">Demo</p>
   <h2>Routing BoomCore, in real time</h2>
-  <p class="lead">A replay of one blue-route run on BOOM's <code>BoomCore</code>, placed on ASAP7, at the speed it actually ran: one second here is one second of the router's wall clock. Wires appear as they are committed; during refinement, each of the 16 worker threads proposes local changes (one colour per worker), and you see which are kept and which are discarded.</p>
-  <div id="route-demo" class="route-demo"><video src="assets/boomcore-route.webm" autoplay muted playsinline controls loop preload="auto" poster="assets/boomcore-route.jpg" width="1080" height="1080" aria-label="Real-time replay of blue-route routing BoomCore on ASAP7"></video></div>
-  <p class="cap" id="route-demo-cap">BoomCore on ASAP7: 269,697 nets on M2–M7, colour by metal layer. This demo run took 52 s from starting the router to writing the routed DEF, on 16 threads (AMD EPYC 7702P), and the replay covers all of it. It is a separate run from the published benchmark below (78 s), which was timed on a different server. Every kept proposal is drawn; discarded ones are drawn for a fixed 1-in-16 sample, while the per-second counters count all of them.</p>
+  <p class="lead">A replay of one blue-route run on BOOM's <code>BoomCore</code>, placed on ASAP7, at the speed it actually ran: one second here is one second of the router's wall clock. Blue is routed metal. New wires flash yellow as they are added; during refinement, wires the router removes flash red and the wires it adds flash yellow. The counters show the parallel exploration: changes proposed and kept per second across 16 threads.</p>
+  <div id="route-demo" class="route-demo" tabindex="0" data-base="assets/route/" aria-label="Real-time replay of blue-route routing BoomCore on ASAP7">
+    <div class="rd-stage"><canvas width="960" height="960"></canvas>
+      <div class="rd-hud rd-hl"><span class="rd-time">0.0 s</span><span class="rd-phase">Reading the design</span></div>
+      <div class="rd-hud rd-hr"><span><em>nets routed</em><b class="rd-nets">0 / 269,697</b></span><span><em>proposals/s</em><b class="rd-props">–</b></span><span><em>kept/s</em><b class="rd-kept">–</b></span></div>
+      <div class="rd-legend"><span><i style="background:#4f86d8"></i>routed</span><span><i style="background:#ffdb40"></i>new</span><span><i style="background:#ff4838"></i>removed</span></div>
+      <p class="rd-final">Routed in 48.6 s · 0 DRC markers (OpenROAD check_drc)</p>
+      <span class="rd-wait" hidden>loading…</span>
+      <button type="button" class="rd-bigplay" hidden aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="rd-bar"><button type="button" class="rd-btn" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><input class="rd-scrub" type="range" min="0" max="48.648" step="0.01" value="0" aria-label="Playhead (seconds)"><span class="rd-hint">scroll or pinch to zoom</span></div>
+    <noscript><video class="rd-video" src="assets/route/fallback.webm" preload="none" controls muted playsinline poster="assets/route/final.jpg"></video></noscript>
+  </div>
+  <script>window.RD_META={"N":960,"fps":30,"tend":48.648,"f0":101,"fc":541,"fend":1459,"labels":[[0.0,1.944,"Reading the design"],[1.944,2.899,"Pin access"],[2.899,18.03,"Construction"],[18.03,43.979,"Refinement"],[43.979,47.673,"Closure"],[47.673,48.648,"Checking and writing the DEF"]],"nets":269697,"chunk":2.0,"chunks":[[18.0,20.0,"fl/09.bin",310680,678000],[20.0,22.0,"fl/10.bin",227681,499665],[22.0,24.0,"fl/11.bin",49803,132835],[24.0,26.0,"fl/12.bin",100989,263531],[26.0,28.0,"fl/13.bin",47908,131368],[28.0,30.0,"fl/14.bin",56963,155658],[30.0,32.0,"fl/15.bin",51989,144257],[32.0,34.0,"fl/16.bin",28607,81810],[34.0,36.0,"fl/17.bin",50124,140166],[36.0,38.0,"fl/18.bin",35415,100521],[38.0,40.0,"fl/19.bin",24688,71645],[40.0,42.0,"fl/20.bin",48035,135988],[42.0,44.0,"fl/21.bin",42396,121550],[44.0,46.0,"fl/22.bin",4320,12232],[46.0,48.0,"fl/23.bin",3632,10208]],"sample":1,"geom_every":16,"counters":{"dt":0.1,"nets":[394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,554,1134,1681,1944,1944,1944,41967,79558,93891,106048,130155,154073,171631,186184,202970,216792,228591,238011,243281,244566,245883,247086,248103,248792,249627,250827,251384,251945,252493,253022,253328,253629,253953,254234,254640,254895,255150,255461,255786,256001,256301,256611,256735,256830,257023,257189,257320,257484,257592,257722,257838,257935,258055,258202,258327,258466,258543,258667,258732,258806,258884,258956,259071,259134,259214,259280,259334,259416,259538,259582,259649,259700,259748,259807,259853,259944,260038,260102,260144,260215,260250,260292,260362,260403,260431,260465,260540,260648,260716,260754,260790,260885,260955,261002,261056,261184,261262,261316,261361,261411,261450,261474,261549,261573,261626,261650,261696,261740,261780,261810,261829,261847,261855,261869,261889,261902,261903,261916,261937,261955,266669,269609,269646,269658,269667,269679,269679,269679,269683,269690,269692,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697],"props":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3443,10377,17499,27681,34883,45031,52103,62341,69297,79604,83099,86426,86337,83929,86312,83733,86353,84334,86518,85233,86600,84754,86677,86981,86646,89440,94816,113547,135207,153135,175630,194165,212159,231031,248731,254318,248622,230884,210823,194915,175133,159369,143656,127886,112147,107301,107375,106574,104765,104354,102230,101099,100892,102308,104261,120339,132745,146187,161234,177115,189919,201830,219477,228563,242568,238767,238770,238700,237156,238811,238898,239295,239092,239244,223136,210736,199718,188953,177564,160172,149410,138707,122315,112415,113729,115103,115556,115230,114041,115132,115280,131590,147787,164196,173635,189021,201431,216959,235149,250708,262061,260687,255213,255081,255167,255197,257865,254909,245506,232754,223526,207684,195643,178410,167551,150568,135554,124955,118953,116524,115816,114974,115953,116409,115314,135672,155638,166026,179921,196420,211275,229489,245950,262682,280908,272102,268388,273347,274578,273987,274631,264288,246945,229619,212267,201466,186993,173163,154894,140299,125600,118598,118771,118836,119220,119757,121429,133099,153768,168468,184663,202978,224107,235529,258099,274131,287417,289838,288485,294226,292759,291834,280645,272083,249732,232378,215335,199444,185755,164896,149473,132124,122539,122739,124761,128876,128666,136141,150928,170694,186795,209975,226969,245838,261903,275118,293048,306256,305363,300712,302457,300924,290203,268145,249582,233949,215832,199216,182239,166600,147067,126544,123174,124352,128754,127111,127661,137639,155227,175745,199484,216136,236133,257630,271836,295761,313179,321012,322073,321081,318420,321438,321340,317788,321375,321889,327711,327941,330443,329533,331690,333829,334442,333697,334285,333749,334035,334413,335873,339293,339908,340873,340861,346558,341700,347799,347859,333877,299225,264574,229719,194998,160206,125355,96483,55673,20886,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"kept":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2664,7947,13276,21049,26502,34340,39674,47520,52795,60720,63315,65809,65860,63819,65885,63725,65923,64206,66101,64983,66185,64653,66287,66537,66296,68538,64669,60709,55976,51377,47407,43350,38603,34917,29909,24708,24045,24624,25618,26977,28040,29437,30859,32170,33616,34486,34697,34748,34142,34109,33447,33039,32936,33440,32100,30770,29630,28988,28865,27512,26721,25834,25008,22968,23419,23399,23624,23744,23600,24042,24158,24432,24565,24833,25357,26479,27428,28486,29343,29931,31003,32116,32932,34128,34484,34864,35059,34982,34488,34950,34842,32766,30748,29062,26927,24754,23122,21437,20182,18406,16779,16977,16797,16832,16950,17117,17223,17125,17899,20295,22401,23761,25326,26729,28351,29722,31180,33521,34836,34105,34182,34020,34451,34566,33893,32142,30112,27586,25123,23048,20605,18929,16859,14900,13714,13663,13757,13959,13985,13978,14167,16238,17876,19511,21141,23209,25641,28237,29572,32082,34259,33920,34048,34097,34351,34513,34893,31870,30333,27524,25099,23210,21204,19201,17131,14746,11653,11861,12068,12238,12300,12446,14042,16763,18640,20616,22625,25006,28030,30448,32555,34313,34812,35073,35821,36780,36773,35229,31942,29154,26826,24735,22505,19454,16533,13477,11467,10509,10449,10618,10763,10954,13179,15203,17362,19912,21734,25335,27749,29950,31904,34233,34940,35296,36252,35787,36056,33397,30877,28425,26137,23540,20513,18085,14891,12786,10567,9452,9599,9659,9876,9765,9582,9486,9360,9248,9054,8871,8711,8652,8425,8461,8625,8652,8694,8522,8400,8352,8237,8091,8010,8000,7890,7763,7769,7920,8093,7889,7123,6369,5574,4758,3920,3109,2295,1420,544,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"totals":{"attempts":5214985,"kept":697643}};</script>
+  <script>/* Real-time route replay, Canvas 2D. Expects window.RD_META (inlined) and the #route-demo markup.
+   The picture is a pure function of the playhead time, so scrubbing is free.
+   Board (960 x 960): build.webp R = construction-end grey, G = first-wire time, B = full-density time;
+                      refine.webp R = final grey, G = refinement change time (8-bit time codes, see meta).
+   Changes: fl/NN.bin gzip chunks of removed (red) / added (yellow) pixel runs per frame. */
+(function () {
+  'use strict';
+  var M = window.RD_META, root = document.getElementById('route-demo');
+  if (!M || !root) return;
+  var base = root.getAttribute('data-base') || 'assets/route/';
+  var stats = window.__rd = { start: performance.now(), firstFrame: 0, firstMoving: 0, firstBoard: 0, stalls: 0, stallMs: 0,
+                              frames: 0, maxGap: 0, gaps50: 0, done: false };
+  var cv = root.querySelector('canvas'), ctx = cv.getContext('2d', { alpha: false });
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playing = false;
+  if (!ctx || !window.fetch || !window.Promise || !window.Uint32Array) { fallback(); return; }
+  function fallback() {
+    var v = document.createElement('video');
+    v.src = base + 'fallback.webm'; v.preload = 'none'; v.controls = true; v.muted = true; v.playsInline = true;
+    v.poster = base + 'final.jpg'; v.className = 'rd-video';
+    var st = root.querySelector('.rd-stage'); if (st) st.replaceWith(v);
+    var bar = root.querySelector('.rd-bar'); if (bar) bar.remove();
+    playing = false;
+  }
+
+  // ---------------- DOM ----------------
+  var $ = function (s) { return root.querySelector(s); };
+  var elT = $('.rd-time'), elPh = $('.rd-phase'), elNets = $('.rd-nets'), elProps = $('.rd-props'), elKept = $('.rd-kept');
+  var elFinal = $('.rd-final'), elBtn = $('.rd-btn'), elScrub = $('.rd-scrub'), elWait = $('.rd-wait'), elBig = $('.rd-bigplay');
+  var fmt = function (n) { return (n || 0).toLocaleString('en-US'); };
+  var TEND = M.tend, FPS = M.fps, N = M.N, NN = N * N;
+  elScrub.max = TEND;
+  (function () {   // phase bands on the scrubber
+    var cols = ['#9aa3ad', '#b9a76a', '#e0b83a', '#d0d6de', '#c98c7c', '#9aa3ad'], st = [];
+    M.labels.forEach(function (l, i) {
+      var a = (l[0] / TEND * 100).toFixed(2), b = (Math.min(l[1], TEND) / TEND * 100).toFixed(2);
+      st.push(cols[i % cols.length] + ' ' + a + '%', cols[i % cols.length] + ' ' + b + '%');
+    });
+    elScrub.style.setProperty('--bands', 'linear-gradient(90deg,' + st.join(',') + ')');
+  })();
+
+  // ---------------- board state (event driven) ----------------
+  var BG = [6, 8, 14], GREY = [70, 128, 225], YEL = [255, 219, 64];
+  var off = document.createElement('canvas'); off.width = N; off.height = N;
+  var octx = off.getContext('2d', { alpha: false });
+  var img = octx.createImageData(N, N), px32 = new Uint32Array(img.data.buffer);
+  var outImg = octx.createImageData(N, N), out32 = new Uint32Array(outImg.data.buffer), out8 = outImg.data;
+  px32.fill((255 << 24) | (BG[2] << 16) | (BG[1] << 8) | BG[0]);
+  var C = null, Fv = null, tf = null, tu = null, tr = null;   // per pixel
+  var byTf, byTu, byTr, kTf, kTu, kTr;                        // pixel ids sorted by event frame, and the frames
+  var GLOW = [0, 2, 4, 7, 10, 14], GLOWF = 18;                // glow steps (frames after the first wire)
+  var lut = new Uint32Array(256 * 8);                          // grey level x glow step -> RGBA
+  (function () {
+    for (var g = 0; g < 8; g++) for (var v = 0; v < 256; v++) {
+      var f0 = v / 255, f = 0.78 * Math.pow(f0, 1.7), y = g < GLOW.length ? Math.exp(-GLOW[g] / 5) * 0.9 : 0, c = [];
+      for (var k = 0; k < 3; k++) {
+        var gr = BG[k] + GREY[k] * f, yy = Math.min(255, YEL[k] * Math.max(0.8, f0));
+        c.push(Math.min(255, Math.round(gr * (1 - y) + yy * y)));
+      }
+      lut[g * 256 + v] = (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0];
+    }
+  })();
+  var curF = -1, ready = false, dirty = true;
+  function dec(code, a, b) { return code === 0 ? 1e9 : a + (code - 1) / 254 * (b - a); }
+  function pixelAt(p, F) {
+    var a = tf[p], v = 0, g = 7;
+    if (F >= a) {
+      v = F >= tu[p] ? C[p] : C[p] >> 1;
+      var age = F - a;
+      if (age < GLOWF) { g = 0; while (g + 1 < GLOW.length && age >= GLOW[g + 1]) g++; }
+    }
+    if (F >= tr[p]) v = Fv[p];
+    return lut[g * 256 + v];
+  }
+  function full(F) { for (var p = 0; p < NN; p++) px32[p] = pixelAt(p, F); curF = F; dirty = true; }
+  function lower(a, v) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
+  function touch(ids, keys, a, b, F) {     // repaint pixels whose event frame is in (a, b]
+    for (var i = lower(keys, a + 1e-6), n = keys.length; i < n && keys[i] <= b; i++) { var p = ids[i]; px32[p] = pixelAt(p, F); }
+  }
+  function advance(F) {
+    if (!ready) return;
+    if (curF < 0 || F < curF || F - curF > 90) { full(F); return; }
+    if (F === curF) return;
+    var a = curF;
+    touch(byTf, kTf, a, F, F); touch(byTu, kTu, a, F, F); touch(byTr, kTr, a, F, F);
+    for (var g = 1; g < GLOW.length; g++) touch(byTf, kTf, a - GLOW[g], F - GLOW[g], F);
+    touch(byTf, kTf, a - GLOWF, F - GLOWF, F);
+    curF = F; dirty = true;
+  }
+  function sortBy(codes, stride, off, a, b) {   // counting sort of pixel ids by 8-bit time code (0 = never)
+    var cnt = new Uint32Array(257), i, p;
+    for (p = 0, i = off; p < NN; p++, i += stride) cnt[codes[i] + 1]++;
+    for (i = 1; i < 257; i++) cnt[i] += cnt[i - 1];
+    var n = NN - cnt[1], u = new Uint32Array(n), k = new Float32Array(n), pos = cnt.slice(0, 256);
+    for (p = 0, i = off; p < NN; p++, i += stride) { var c = codes[i]; if (c) { var j = pos[c]++ - cnt[1]; u[j] = p; k[j] = dec(c, a, b); } }
+    return [u, k];
+  }
+
+  // ---------------- data loading ----------------
+  // gzip inflate for browsers without DecompressionStream (RFC 1951, after the gzip header)
+  function gunzip(ab) {
+    var src = new Uint8Array(ab), pos = 10, flg = src[3], bit = 0, bb = 0, out = new Uint8Array(src.length * 6), op = 0;
+    if (flg & 4) pos += 2 + (src[10] | (src[11] << 8));
+    if (flg & 8) while (src[pos++]);
+    if (flg & 16) while (src[pos++]);
+    if (flg & 2) pos += 2;
+    function bits(n) { while (bit < n) { bb |= src[pos++] << bit; bit += 8; } var v = bb & ((1 << n) - 1); bb >>>= n; bit -= n; return v; }
+    function put(b) { if (op >= out.length) { var o = new Uint8Array(out.length * 2); o.set(out); out = o; } out[op++] = b; }
+    function build(lens, n) {
+      var cnt = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(n), i;
+      for (i = 0; i < n; i++) cnt[lens[i]]++; cnt[0] = 0;
+      for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + cnt[i - 1];
+      for (i = 0; i < n; i++) if (lens[i]) sym[offs[lens[i]]++] = i;
+      return { cnt: cnt, sym: sym };
+    }
+    function decode(h) {
+      var code = 0, first = 0, index = 0;
+      for (var len = 1; len < 16; len++) { code |= bits(1); var c = h.cnt[len]; if (code - c < first) return h.sym[index + (code - first)]; index += c; first += c; first <<= 1; code <<= 1; }
+      throw new Error('inflate');
+    }
+    var LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    var fl = new Uint8Array(288), i; for (i = 0; i < 144; i++) fl[i] = 8; for (; i < 256; i++) fl[i] = 9; for (; i < 280; i++) fl[i] = 7; for (; i < 288; i++) fl[i] = 8;
+    var fd = new Uint8Array(30), FLH, FDH, last; for (i = 0; i < 30; i++) fd[i] = 5;
+    FLH = build(fl, 288); FDH = build(fd, 30);
+    do {
+      last = bits(1); var type = bits(2);
+      if (type === 0) { bb = 0; bit = 0; var len = src[pos] | (src[pos + 1] << 8); pos += 4; while (len--) put(src[pos++]); continue; }
+      var lh = FLH, dh = FDH;
+      if (type === 2) {
+        var hl = bits(5) + 257, hd = bits(5) + 1, hc = bits(4) + 4, ord = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], cl = new Uint8Array(19);
+        for (i = 0; i < hc; i++) cl[ord[i]] = bits(3);
+        var ch = build(cl, 19), ls = new Uint8Array(hl + hd);
+        for (i = 0; i < hl + hd;) {
+          var sy = decode(ch);
+          if (sy < 16) ls[i++] = sy;
+          else { var rep = 0, prev = 0; if (sy === 16) { prev = ls[i - 1]; rep = 3 + bits(2); } else if (sy === 17) rep = 3 + bits(3); else rep = 11 + bits(7); while (rep--) ls[i++] = prev; }
+        }
+        lh = build(ls.subarray(0, hl), hl); dh = build(ls.subarray(hl), hd);
+      }
+      for (;;) {
+        var s2 = decode(lh);
+        if (s2 < 256) put(s2);
+        else if (s2 === 256) break;
+        else { s2 -= 257; var L = LB[s2] + bits(LE[s2]), ds = decode(dh), D = DB[ds] + bits(DE[ds]); while (L--) put(out[op - D]); }
+      }
+    } while (!last);
+    return out.buffer.slice(0, op);
+  }
+
+  var boardNeed = M.f0 / FPS - 0.05;
+  var chunks = M.chunks.map(function (c) { return { t0: c[0], t1: c[1], url: base + c[2], n: c[3], loading: false, f: null }; });
+  function loadPixels(url) {
+    var toData = function (src) {
+      var c = document.createElement('canvas'); c.width = N; c.height = N;
+      var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0);
+      return x.getImageData(0, 0, N, N).data;
+    };
+    if (typeof createImageBitmap === 'undefined') return new Promise(function (res, rej) {
+      var im = new Image(); im.onload = function () { res(toData(im)); }; im.onerror = rej; im.src = url;
+    });
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.blob(); })
+      .then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); })
+      .then(toData);
+  }
+  var yieldTask = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
+  // stage 1: construction (grey, first-wire and full-density times); stage 2: refinement (final grey, change time)
+  var refineReady = false, tRefine = M.fc / FPS - 0.05;
+  C = new Uint8Array(NN); Fv = new Uint8Array(NN); tf = new Float32Array(NN); tu = new Float32Array(NN); tr = new Float32Array(NN).fill(1e9);
+  function decodeSlices(d, fn) {           // per-pixel decode in slices, so no long task blocks the clock
+    var p = 0, S = 1 << 17;
+    return (function step() {
+      var e = Math.min(NN, p + S);
+      for (var q = p * 4; p < e; p++, q += 4) fn(p, d[q], d[q + 1], d[q + 2]);
+      return p < NN ? yieldTask().then(step) : Promise.resolve();
+    })();
+  }
+  loadPixels(base + 'build.webp').then(function (d) {
+    pump2();
+    return decodeSlices(d, function (p, c, a, u) { C[p] = c; tf[p] = dec(a, M.f0, M.fc); tu[p] = dec(u, M.f0, M.fc); })
+      .then(yieldTask).then(function () { var s = sortBy(d, 4, 1, M.f0, M.fc); byTf = s[0]; kTf = s[1]; })
+      .then(yieldTask).then(function () { var s = sortBy(d, 4, 2, M.f0, M.fc); byTu = s[0]; kTu = s[1]; byTr = new Uint32Array(0); kTr = new Float32Array(0); });
+  }).then(function () { ready = true; curF = -1; kick(); }).catch(function (e) { console.error(e); fallback(); });
+  var refineP = null;
+  function pump2() {                      // the refinement image, then the change chunks in time order
+    if (refineP) return;
+    refineP = loadPixels(base + 'refine.webp').then(function (d) {
+      return decodeSlices(d, function (p, f, r) { Fv[p] = f; tr[p] = dec(r, M.fc, M.fend); })
+        .then(yieldTask).then(function () {
+          var s = sortBy(d, 4, 1, M.fc, M.fend);
+          var go = function () { if (!ready) { setTimeout(go, 50); return; } byTr = s[0]; kTr = s[1]; refineReady = true; curF = -1; dirty = true; kick(); };
+          go();
+        });
+    }).catch(function (e) { console.error(e); fallback(); });
+    refineP.then(pump);
+  }
+  var inflight = 0;
+  function pump() {
+    if (!refineP) return;
+    for (var i = 0; i < chunks.length && inflight < 2; i++) {
+      var c = chunks[i]; if (c.f || c.loading) continue;
+      c.loading = true; inflight++; fetchChunk(c);
+    }
+  }
+  function fetchChunk(c) {
+    fetch(c.url).then(function (r) {
+      if (!r.ok) throw new Error(c.url + ' ' + r.status);
+      if (typeof DecompressionStream !== 'undefined') return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      return r.arrayBuffer().then(gunzip);
+    }).then(function (ab) {
+      var dv = new DataView(ab), n = dv.getUint32(0, true), f = dv.getUint32(4, true), o = 8;
+      var df = new Uint8Array(ab, o, n); o += n;
+      var plane = function () { var lo = new Uint8Array(ab, o, n), hi = new Uint8Array(ab, o + n, n); o += 2 * n; return [lo, hi]; };
+      var X = plane(), Y = plane(), Lf = plane();
+      var fr = new Float32Array(n), xs = new Uint16Array(n), ys = new Uint16Array(n), ls = new Uint16Array(n), kind = new Uint8Array(n);
+      for (var i = 0; i < n; i++) {
+        f += df[i]; fr[i] = f;
+        xs[i] = X[0][i] | (X[1][i] << 8); ys[i] = Y[0][i] | (Y[1][i] << 8);
+        var lf = Lf[0][i] | (Lf[1][i] << 8);
+        ls[i] = (lf & 0x3fff) + 1; kind[i] = ((lf >> 14) & 1) | (((lf >> 15) & 1) << 1);   // bit0 vertical, bit1 removed
+      }
+      c.f = fr; c.x = xs; c.y = ys; c.l = ls; c.k = kind; inflight--; pump(); kick();
+    }).catch(function (e) { console.error(e); c.loading = false; inflight--; setTimeout(pump, 500); });
+  }
+  function haveData(t) {
+    if (t >= boardNeed && !ready) return false;
+    if (t >= tRefine && !refineReady) return false;
+    for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; if (c.t0 <= t && t < c.t1 + 0.5 && !c.f) return false; }
+    return true;
+  }
+
+  // ---------------- view (zoom / pan) ----------------
+  var view = { x: 0, y: 0, s: 1 };
+  function clampView() {
+    view.s = Math.max(1, Math.min(12, view.s));
+    var w = 1 / view.s; view.x = Math.max(0, Math.min(1 - w, view.x)); view.y = Math.max(0, Math.min(1 - w, view.y));
+  }
+  function toDie(ev) { var r = cv.getBoundingClientRect(); return [view.x + (ev.clientX - r.left) / r.width / view.s, view.y + (ev.clientY - r.top) / r.height / view.s]; }
+  function zoomAt(p, k) { view.s *= k; view.x = p[0] - (p[0] - view.x) / k; view.y = p[1] - (p[1] - view.y) / k; clampView(); root.classList.toggle('zoomed', view.s > 1.01); dirty = true; kick(); }
+  cv.addEventListener('wheel', function (e) {
+    if (view.s <= 1.01 && e.deltaY > 0) return;        // let the page scroll when not zoomed
+    e.preventDefault(); zoomAt(toDie(e), Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+  var ptrs = {};
+  cv.addEventListener('pointerdown', function (e) { ptrs[e.pointerId] = [e.clientX, e.clientY]; if (view.s > 1.01 || Object.keys(ptrs).length > 1) cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) {
+    var p = ptrs[e.pointerId]; if (!p) return;
+    var ids = Object.keys(ptrs), r = cv.getBoundingClientRect();
+    if (ids.length === 1 && view.s > 1.01) {
+      view.x -= (e.clientX - p[0]) / r.width / view.s; view.y -= (e.clientY - p[1]) / r.height / view.s; clampView(); dirty = true; kick();
+    } else if (ids.length === 2) {
+      var o = ptrs[ids[0] == e.pointerId ? ids[1] : ids[0]];
+      var d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+      if (d0 > 0) zoomAt(toDie({ clientX: (e.clientX + o[0]) / 2, clientY: (e.clientY + o[1]) / 2 }), d1 / d0);
+    }
+    ptrs[e.pointerId] = [e.clientX, e.clientY];
+  });
+  var endPtr = function (e) { delete ptrs[e.pointerId]; };
+  cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+  cv.addEventListener('dblclick', function () { view = { x: 0, y: 0, s: 1 }; root.classList.remove('zoomed'); dirty = true; kick(); });
+
+  // ---------------- clock and drawing ----------------
+  var t = 0, last = 0, stalled = false, stallStart = 0, raf = 0, scrubbing = false, prevNow = 0, flashWas = false, lastHud = '';
+  function setPlaying(p) {
+    playing = p; root.classList.toggle('playing', p); elBig.hidden = p;
+    elBtn.setAttribute('aria-label', p ? 'Pause' : 'Play'); last = performance.now(); kick();
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0;
+    if (prevNow && playing) { var gap = now - prevNow; if (gap > stats.maxGap) stats.maxGap = gap; if (gap > 50) stats.gaps50++; }
+    prevNow = playing ? now : 0;
+    if (playing && !scrubbing) {
+      var dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+      if (haveData(t + dt)) {
+        if (stalled) { stalled = false; stats.stallMs += now - stallStart; elWait.hidden = true; }
+        t += dt;
+      } else if (!stalled) { stalled = true; stats.stalls++; stallStart = now; elWait.hidden = false; }
+      if (t >= TEND) { t = TEND; setPlaying(false); stats.done = true; root.classList.add('ended'); }
+    }
+    last = now;
+    draw();
+    if (playing) kick();
+  }
+  var FL = 12;   // flash length in frames (0.4 s)
+  var COLS = [[255, 72, 56], [255, 219, 64]];   // removed (red), new (yellow)
+  function composite(F) {          // board + flashing runs, blended per pixel on the 960 grid
+    out32.set(px32);
+    var any = false;
+    for (var pass = 0; pass < 2; pass++) {          // red first, yellow (new) on top
+      var col = COLS[pass], want = pass === 0 ? 2 : 0;
+      for (var i = 0; i < chunks.length; i++) {
+        var c = chunks[i]; if (!c.f || c.t1 * FPS < F - FL || c.t0 * FPS > F) continue;
+        var lo = lower(c.f, F - FL + 1e-3), hi = lower(c.f, F + 1e-3);
+        for (var j = lo; j < hi; j++) {
+          var kk = c.k[j]; if ((kk & 2) !== want) continue;
+          var a = Math.round(256 * (1 - (F - c.f[j]) / FL)); if (a <= 0) continue;
+          var ia = 256 - a, cr = col[0] * a, cg = col[1] * a, cb = col[2] * a;
+          var p = c.y[j] * N + c.x[j], step = (kk & 1) ? N : 1, n = c.l[j];
+          for (var m = 0; m < n; m++, p += step) {
+            var q = p << 2;
+            out8[q] = (out8[q] * ia + cr) >> 8; out8[q + 1] = (out8[q + 1] * ia + cg) >> 8; out8[q + 2] = (out8[q + 2] * ia + cb) >> 8;
+          }
+          any = true;
+        }
+      }
+    }
+    return any;
+  }
+  function draw() {
+    var F = t * FPS;
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    var S = Math.max(240, Math.min(1600, Math.round(r.width * dpr)));
+    if (cv.width !== S) { cv.width = S; cv.height = S; dirty = true; }
+    var showBoard = ready && t >= boardNeed;
+    if (showBoard) advance(Math.floor(F));
+    var flashes = false;
+    if (showBoard) for (var ci = 0; ci < chunks.length; ci++) { var cc = chunks[ci]; if (cc.f && cc.t1 * FPS >= F - FL && cc.t0 * FPS <= F) flashes = true; }
+    if (dirty || flashes || flashWas) {
+      if (showBoard) {
+        if (flashes && composite(F)) { octx.putImageData(outImg, 0, 0); flashWas = true; }
+        else { octx.putImageData(img, 0, 0); out32.set(px32); flashWas = false; }
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = view.s * S / N < 2.5;
+      if (showBoard) ctx.drawImage(off, view.x * N, view.y * N, N / view.s, N / view.s, 0, 0, S, S);
+      else { ctx.fillStyle = 'rgb(' + BG.join(',') + ')'; ctx.fillRect(0, 0, S, S); }
+      dirty = false;
+      if (showBoard && !stats.firstBoard) stats.firstBoard = performance.now();
+    }
+    hud();
+    stats.frames++;
+  }
+  function hud() {
+    var i = Math.max(0, Math.min(M.counters.nets.length - 1, Math.floor(t / M.counters.dt + 1e-6)));
+    var ph = M.labels[M.labels.length - 1][2];
+    for (var k = 0; k < M.labels.length; k++) if (t >= M.labels[k][0] && t < M.labels[k][1]) { ph = M.labels[k][2]; break; }
+    if (t >= TEND) ph = 'Done';
+    var refine = t >= M.labels[3][0] && t < TEND;
+    var key = t.toFixed(1) + ph + i;
+    if (key === lastHud) return;
+    var pn = performance.now();
+    if (!stats.firstFrame) stats.firstFrame = pn; else if (!stats.firstMoving) stats.firstMoving = pn;
+    lastHud = key;
+    elT.textContent = t.toFixed(1) + ' s';
+    elPh.textContent = ph;
+    elNets.textContent = fmt(M.counters.nets[i]) + ' / ' + fmt(M.nets);
+    elProps.textContent = refine ? fmt(M.counters.props[i]) : '–';
+    elKept.textContent = refine ? fmt(M.counters.kept[i]) : '–';
+    if (!scrubbing) elScrub.value = t;
+    elFinal.classList.toggle('on', t >= TEND);
+    root.classList.toggle('ended', t >= TEND);
+  }
+
+  // ---------------- controls ----------------
+  function toggle() {
+    if (playing) { setPlaying(false); return; }
+    if (t >= TEND) { t = 0; root.classList.remove('ended'); }
+    setPlaying(true);
+  }
+  elBtn.addEventListener('click', toggle);
+  elBig.addEventListener('click', toggle);
+  root.addEventListener('keydown', function (e) {
+    if (e.target === elScrub) return;
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { t = Math.min(TEND, t + 2); dirty = true; kick(); }
+    else if (e.key === 'ArrowLeft') { t = Math.max(0, t - 2); dirty = true; kick(); }
+  });
+  elScrub.addEventListener('input', function () { scrubbing = true; t = +elScrub.value; root.classList.toggle('ended', t >= TEND); dirty = true; kick(); });
+  elScrub.addEventListener('change', function () { scrubbing = false; last = performance.now(); kick(); });
+  window.addEventListener('resize', function () { dirty = true; kick(); });
+  // test hooks: seek, and the board's grey channel (base64) at the playhead
+  window.__rdSeek = function (s) { setPlaying(false); t = Math.max(0, Math.min(TEND, s)); dirty = true; draw(); return ready && refineReady; };
+  window.__rdGrey = function () {
+    var g = new Uint8Array(NN), s = '';
+    for (var p = 0; p < NN; p++) g[p] = (out32[p] >> 8) & 255;
+    for (var i = 0; i < NN; i += 32768) s += String.fromCharCode.apply(null, g.subarray(i, i + 32768));
+    return btoa(s);
+  };
+
+  // start: play at once when visible (reduced motion: paused, with a play button)
+  draw();
+  if (reduce) setPlaying(false);
+  else if ('IntersectionObserver' in window) {
+    var started = false;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.isIntersecting && !started) { started = true; setPlaying(true); }
+        else if (!en.isIntersecting && playing && started && t < TEND) { setPlaying(false); started = false; }
+      });
+    }, { threshold: 0.2 }).observe(root);
+  } else setPlaying(true);
+})();
+</script>
+  <p class="cap" id="route-demo-cap">BoomCore on ASAP7: 269,697 nets on M2–M7. This demo run took 48.6 s from starting the router to writing the routed DEF, on 16 threads (AMD EPYC 7702P), and the replay covers all of it. It is a separate run from the published benchmark below (78 s), which was timed on a different server. Drawn at 960 × 960 pixels: each pixel's brightness is the wire density there, and a red or yellow flash marks pixels where wires were removed or added in that frame. Scrub the bar to jump; scroll, pinch or double-click to zoom.</p>
 </div></section>
 
 <section class="band"><div class="in case">
