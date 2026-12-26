@@ -322,7 +322,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="index.html"><img src="assets/logo-header.png" alt="xblue" width="125" height="40"></a>
-  <nav class="links" aria-label="Site"><a href="tutorial.html">Tutorial</a><a href="ccnoc.html">Case study</a></nav>
+  <nav class="links" aria-label="Site"><a href="tutorial.html">Tutorial</a><a href="boom.html">BOOM example</a><a href="blueroute.html">BlueRoute</a><a href="https://github.com/MJChku/xblue">GitHub</a></nav>
 </div></header>
 <main class="home">
 
@@ -334,7 +334,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     <p class="lead">An AI agent writes small atomic rules and schedules them by hand. It verifies the circuit in XBlue, then optimizes it in VBlue, which is equivalent to XBlue, and VBlue emits plain SystemVerilog.</p>
     <p class="formula" aria-label="XBlue is equivalent to VBlue, which emits SystemVerilog">XBlue <i>≡</i> VBlue <i class="to">→</i> SystemVerilog</p>
     <p class="aside">Prefer to write the rules yourself? Write them, and ask the agent to schedule them for you.</p>
-    <p class="cta"><a class="btn big" href="tutorial.html">Start the tutorial</a><a class="btn big ghost" href="ccnoc.html">Read the case study</a></p>
+    <p class="cta"><a class="btn big" href="tutorial.html">Start the tutorial</a><a class="btn big ghost" href="boom.html">See the BOOM example</a></p>
   </div>
   <div class="demo" id="demo">
     <div class="bar">
@@ -361,21 +361,36 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     <li class="node"><span class="tag sv">SystemVerilog</span><b>Ship it</b><span>VBlue prints plain SystemVerilog: one assignment per value and one clocked block. No scheduling logic is added.</span></li>
   </ol>
   <p class="chain"><span>XBlue rules</span><i>≡</i><span>VBlue, lowered</span><i>≡</i><span>VBlue, optimized</span><i class="to">→</i><span>SystemVerilog</span></p>
-  <p class="note">Where the ≡ stands today. Proved in Lean: XBlue ≡ VBlue, i.e. every supported rule design is equivalent to the VBlue module it lowers to (<code>lower_correct</code>), and flattening a VBlue hierarchy keeps its meaning (<code>flatten_sound</code>). Checked on every emitted design: the subexpression sharing done when printing SystemVerilog, by a checker proved sound in Lean (<code>hoistCheck_sound</code>), so each emitted core is proved equivalent to its rule design. In progress: the equivalence of hand-optimized VBlue modules with the lowered ones (in the case study they are checked cycle by cycle in co-simulation).</p>
+  <p class="note">Where the ≡ stands today. Proved in Lean: XBlue ≡ VBlue, i.e. every supported rule design is equivalent to the VBlue module it lowers to (<code>lower_correct</code>), and flattening a VBlue hierarchy keeps its meaning (<code>flatten_sound</code>). Checked on every emitted design: the subexpression sharing done when printing SystemVerilog, by a checker proved sound in Lean (<code>hoistCheck_sound</code>), so each emitted core is proved equivalent to its rule design. In progress: the equivalence of hand-optimized VBlue modules with the lowered ones.</p>
 </div></section>
 
 <section class="band"><div class="in case">
   <div>
-    <p class="eyebrow">Case study</p>
-    <h2>A two-core RISC-V system, ported from Bluespec</h2>
-    <p class="lead">CcNoc has two cores, MSI-coherent L1 caches, a shared L2 with a directory, a network-on-chip and main memory. The port keeps every rule of the original and matches the Bluespec compiler's Verilog cycle for cycle. It is then redesigned with a non-blocking L1 cache.</p>
-    <p class="cta"><a class="btn ghost" href="ccnoc.html">Read the case study</a></p>
+    <p class="eyebrow">Example</p>
+    <h2>An out-of-order RV64 core, BOOM, in XBlue rules</h2>
+    <p class="lead">The BOOM example is a one-wide, out-of-order RV64 core: decode, rename, issue, execution, the FPU and a 32-entry reorder buffer, in about 8,300 lines of XBlue. Emitted with VBlue's rewrites and taken through ASAP7, it reaches 540 MHz, 23% above the plain emission, for 0.3% more area.</p>
+    <p class="cta"><a class="btn ghost" href="boom.html">See the BOOM example</a></p>
   </div>
   <dl class="stats">
-    <div><dt>4.5M</dt><dd>cycles of the whole system with every register equal to the Bluespec original</dd></div>
-    <div><dt>20%</dt><dd>faster in Verilator than the Bluespec compiler's Verilog</dd></div>
-    <div><dt>29%</dt><dd>shorter longest path in the core than Bluespec's, after hand optimization</dd></div>
-    <div><dt>12%</dt><dd>fewer cells in the router than Bluespec's, after hand optimization</dd></div>
+    <div><dt>540 MHz</dt><dd>setup Fmax on ASAP7 after routing, against 438 MHz without the rewrites</dd></div>
+    <div><dt>0.3%</dt><dd>more cell area for the 23% higher Fmax</dd></div>
+    <div><dt>255,650</dt><dd>cells, 25,167 of them flops, with 0 DRC markers and 0 opens</dd></div>
+    <div><dt>41</dt><dd>Lean files; Yosys proves each emitted core equivalent to its reference netlist</dd></div>
+  </dl>
+</div></section>
+
+<section class="band"><div class="in case">
+  <div>
+    <p class="eyebrow">Physical design</p>
+    <h2>BlueRoute, a detailed router</h2>
+    <p class="lead">blue-route turns a placed DEF into a routed DEF with zero DRC markers, on ASAP7 and Nangate45. It runs on its own or inside OpenROAD-flow-scripts. The numbers are its README's published benchmark: Chisel BOOM <code>BoomCore</code> on ASAP7, 16 threads, against OpenROAD's global and detailed routing.</p>
+    <p class="cta"><a class="btn ghost" href="blueroute.html">About BlueRoute</a></p>
+  </div>
+  <dl class="stats">
+    <div><dt>78 s</dt><dd>routing wall, against 1,566 s for OpenROAD</dd></div>
+    <div><dt>0</dt><dd>DRC markers, against 1,187 for OpenROAD</dd></div>
+    <div><dt>3.0 GB</dt><dd>peak memory, against 35 GB for OpenROAD</dd></div>
+    <div><dt>2.09M</dt><dd>vias, against 2.55M for OpenROAD</dd></div>
   </dl>
 </div></section>
 
@@ -387,7 +402,8 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
   </div>
   <div class="cards">
     <a href="tutorial.html"><b>Tutorial</b><span>11 lessons from a counter to a non-blocking cache, with exercises and their answers.</span></a>
-    <a href="ccnoc.html"><b>Case study</b><span>A two-core coherent RISC-V system ported from Bluespec: method, measurements, and what the redesign cost.</span></a>
+    <a href="boom.html"><b>BOOM example</b><span>An out-of-order RV64 core in XBlue rules: structure, code, and its ASAP7 results.</span></a>
+    <a href="blueroute.html"><b>BlueRoute</b><span>A detailed router from a placed DEF to a routed DEF with zero DRC markers.</span></a>
   </div>
 </div></section>
 
@@ -406,7 +422,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 
 <footer class="foot"><div class="in">
   <span>© 2026 Ma Jiacheng. PolyForm Noncommercial License 1.0.0.</span>
-  <span class="fl"><a href="tutorial.html">Tutorial</a><a href="ccnoc.html">Case study</a></span>
+  <span class="fl"><a href="tutorial.html">Tutorial</a><a href="boom.html">BOOM example</a><a href="blueroute.html">BlueRoute</a></span>
 </div></footer>
 </body>
 </html>

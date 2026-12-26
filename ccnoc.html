@@ -322,7 +322,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="index.html"><img src="assets/logo-header.png" alt="xblue" width="125" height="40"></a>
-  <nav class="links" aria-label="Site"><a href="tutorial.html">Tutorial</a><a href="ccnoc.html" aria-current="page">Case study</a></nav>
+  <nav class="links" aria-label="Site"><a href="tutorial.html">Tutorial</a><a href="boom.html">BOOM example</a><a href="blueroute.html">BlueRoute</a><a href="https://github.com/MJChku/xblue">GitHub</a></nav>
 </div></header>
 <main class="doc"><nav class="toc" aria-label="Contents"><p class="label">Contents</p><a href="#files">Files</a><a href="#step-1-the-port">Step 1: the port</a><a href="#step-2-is-it-the-same-how-good-is-it">Step 2: is it the same? how good is it?</a><a href="#step-3-a-non-blocking-l1-data-cache">Step 3: a non-blocking L1 data cache</a><a href="#step-4-is-it-correct-is-it-faster-what-does-it-cost">Step 4: is it correct? is it faster? what does it cost?</a><a href="#step-5-hand-optimized-systemverilog">Step 5: hand-optimized SystemVerilog</a><a href="#playground-lessons">Playground lessons</a><a href="#running-it">Running it</a><a href="#what-is-left">What is left</a></nav><article><h1 id="ccnoc-a-cache-coherent-multicore-memory-system-in-xblue">CcNoc: a cache-coherent multicore memory system in XBlue</h1>
 <p>This is the XBlue tutorial example. It takes a real Bluespec design, a two-core RISC-V system with private MSI-coherent L1 caches, a distributed shared L2 with a directory, a network-on-chip and main memory (MJChku/bsv-cc-noc-design), and works through five steps:</p>
@@ -427,7 +427,7 @@ python3 XBlue/Examples/CcNoc/tests/gen_top.py XBlue/Examples/CcNoc/TopNB.lean nb
 <ul><li>The router costs 1.8× bsc's logic as lowered (see the PPA notes); the hand-optimized module of step 5 costs 0.88× bsc's. A lowering that gave a register written by two rules one enable and one data mux, and split a row register written slot by slot, would get most of it automatically.</li><li>Step 5's equivalence proofs (<code>Opt/PLAN.md</code>).</li><li>The non-blocking L1 costs more than the blocking one (two read ports on its data array, forwarding, the queues); its depth is the deepest of the design. Pipelining the lookup would bring the depth down.</li><li>The two deadlocks of the original (the L2's memory writeback, the downgrade/eviction race in the directory's <code>processInMsgResp</code>) are in parts this example keeps unchanged; the non-blocking L1 avoids the second.</li><li>No Lean proofs here: the evidence is co-simulation against bsc and the monitor. The emitted SV comes from the verified lowering.</li></ul></article></main>
 <footer class="foot"><div class="in">
   <span>© 2026 Ma Jiacheng. PolyForm Noncommercial License 1.0.0.</span>
-  <span class="fl"><a href="tutorial.html">Tutorial</a><a href="ccnoc.html">Case study</a></span>
+  <span class="fl"><a href="tutorial.html">Tutorial</a><a href="boom.html">BOOM example</a><a href="blueroute.html">BlueRoute</a></span>
 </div></footer>
 </body>
 </html>

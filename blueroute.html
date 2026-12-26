@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueRoute · XBlue</title>
+<meta name="description" content="blue-route, a detailed router: from a placed DEF to a routed DEF with zero DRC markers, on ASAP7 and Nangate45.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #ffffff; --ink: #14202e; --text: #2a3542; --muted: #66707c; --line: #e8e4de; --soft: #faf8f5;
+  --wash: #eef5fb; --accent: #1f7fd0; --deep: #145fa3; --link: #1468b5; --on-accent: #ffffff;
+  --warm: #c8693a; --green: #2f6b4a; --gold: #d9a521;
+  --blocked: #b07a12; --blocked-wash: #f8eccf; --guard: #c9c4bc; --fail: #b3412f; --fail-wash: #fbeae6;
+  --add: #1f7a3d; --add-wash: #e6f5ea; --del: #a33a2c; --del-wash: #fbece9;
+  --kw: #7a3fb0; --num: #11766b; --com: #8a8f96; --str: #a1452b;
+  --shadow: 0 1px 2px rgba(40, 30, 20, .05), 0 8px 28px rgba(40, 30, 20, .07);
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head: Outfit, Inter, system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--ui); }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--head); color: var(--ink); font-weight: 600; text-wrap: balance; letter-spacing: -.01em; }
+code, pre, .mono { font-family: var(--mono); font-size: 13px; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+:not(pre) > code { background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-size: .86em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px; font-weight: 500; }
+.in { max-width: 1180px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* header and footer */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .in { display: flex; align-items: center; gap: 20px; padding-block: 12px; max-width: 1400px; }
+.brand { display: block; line-height: 0; }
+.brand img { display: block; height: 40px; width: auto; }
+.links { display: flex; gap: 26px; margin-left: auto; overflow-x: auto; }
+.links a { color: var(--muted); white-space: nowrap; font-weight: 500; font-size: 15px; }
+.links a:hover { color: var(--ink); text-decoration: none; }
+.links a[aria-current="page"] { color: var(--ink); }
+.foot { border-top: 1px solid var(--line); margin-top: 40px; }
+.foot .in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-block: 26px; color: var(--muted); font-size: 14px; }
+.fl { display: flex; gap: 20px; }
+.fl a { color: var(--muted); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 500; }
+.btn:hover { background: var(--deep); border-color: var(--deep); text-decoration: none; }
+.btn.ghost { background: none; color: var(--link); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); background: var(--wash); }
+.btn.big { padding: 11px 22px; font-size: 16px; }
+.btn[disabled] { opacity: .55; cursor: default; }
+
+/* home */
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--warm); font-weight: 600; margin: 0 0 12px; }
+.lead { font-size: 18px; color: var(--text); max-width: 62ch; margin: 0 0 20px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.hero .in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; padding-block: 48px 72px; }
+.hero .art { display: block; width: 420px; height: auto; max-width: 100%; margin: 0 0 30px -10px; }
+.hero h1 { font-size: clamp(38px, 5.4vw, 60px); line-height: 1.05; margin: 0 0 20px; letter-spacing: -.025em; }
+.hero h1 .hi { color: var(--accent); }
+.demo { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.demo .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.demo .file { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.seg button { background: none; border: 0; border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--muted); }
+.seg button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.demo .src { border: 0; border-radius: 0; margin: 0; max-height: 440px; background: var(--bg); padding: 10px 0; }
+.demo .facts { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+.demo .facts span { padding: 12px 16px; font-size: 12px; color: var(--muted); border-left: 1px solid var(--line); }
+.demo .facts span:first-child { border-left: 0; }
+.demo .facts b { display: block; font: 600 17px/1.3 var(--head); color: var(--ink); }
+.demo .facts span:first-child b { font: 500 13px/1.6 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.band .in { padding-block: 72px; border-top: 1px solid var(--line); }
+.band h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.15; margin: 0 0 14px; max-width: 24ch; }
+.why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+.why article { min-width: 0; border: 1px solid var(--line); border-radius: 16px; padding: 26px 26px 22px; background: var(--bg); box-shadow: var(--shadow); }
+.why .no { font: 600 13px var(--mono); color: var(--warm); }
+.why h3 { font-size: 22px; margin: 6px 0 8px; }
+.why p { margin: 0 0 14px; font-size: 15.5px; }
+.why .ex { margin: 0; }
+.why .src { max-height: none; }
+.errline { font-size: 14px !important; background: var(--fail-wash); border-radius: 8px; padding: 8px 12px; margin: 10px 0 0 !important; }
+.errline b { color: var(--fail); margin-right: 6px; }
+.why .grid { background: var(--bg); }
+.why .grid td { width: 9px; min-width: 9px; }
+.why .grid td span { margin: 2px 1px; height: 16px; }
+
+.flow { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: f; }
+.flow li { counter-increment: f; position: relative; padding: 20px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+.flow li::before { content: counter(f); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 13px var(--head); margin-bottom: 12px; }
+.flow b { display: block; font: 600 18px var(--head); color: var(--ink); margin-bottom: 4px; }
+.flow span { font-size: 15px; }
+.note { font-size: 14px; color: var(--muted); margin: 18px 0 0; max-width: 80ch; }
+
+.case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.stats div { border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.stats dt { font: 600 40px/1 var(--head); color: var(--accent); letter-spacing: -.02em; margin-bottom: 8px; }
+.stats dd { margin: 0; font-size: 14.5px; color: var(--text); }
+
+.start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+pre.cmd { background: var(--ink); color: #e8eef5; border-radius: 12px; padding: 18px 20px; font-size: 14px; line-height: 1.8; overflow-x: auto; margin: 20px 0 0; }
+.cards { display: grid; gap: 12px; }
+.cards a { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; color: var(--text); transition: border-color .15s, box-shadow .15s; }
+.cards a:hover { border-color: var(--accent); box-shadow: var(--shadow); text-decoration: none; }
+.cards b { display: block; font: 600 18px var(--head); color: var(--ink); margin-bottom: 2px; }
+.cards span { color: var(--muted); font-size: 15px; }
+
+@media (max-width: 980px) {
+  .hero .in, .case, .start { grid-template-columns: 1fr; gap: 36px; }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .why, .flow, .stats { grid-template-columns: 1fr; }
+  .demo .facts { grid-template-columns: 1fr 1fr; }
+  .demo .facts span:nth-child(3) { border-left: 0; }
+  .demo .facts span:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+  .demo .facts span:nth-child(2) { border-left: 0; }
+  .band .in { padding-block: 52px; }
+  .brand img { height: 34px; }
+  .links { gap: 16px; }
+}
+
+/* page head (tutorial) */
+.pagehead .in { padding-block: 40px 20px; }
+.pagehead h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.1; margin: 0 0 12px; }
+.pagehead .lead { margin: 0; }
+
+/* case study document */
+.doc { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding: 40px max(20px, env(safe-area-inset-right, 0px)) 64px max(20px, env(safe-area-inset-left, 0px)); }
+.toc { position: sticky; top: 90px; align-self: start; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.toc a { color: var(--muted); }
+.toc a:hover { color: var(--ink); }
+.doc article { min-width: 0; max-width: 780px; }
+.doc article > p, .doc li { font-size: 16.5px; }
+.doc h1 { font-size: clamp(30px, 4vw, 40px); line-height: 1.15; margin: 0 0 20px; }
+.doc h2 { font-size: 26px; margin: 52px 0 12px; }
+.doc h3 { font-size: 19px; margin: 32px 0 8px; }
+.doc pre.code { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.doc blockquote { margin: 16px 0; padding: 10px 18px; border-left: 3px solid var(--accent); background: var(--wash); border-radius: 0 10px 10px 0; color: var(--text); }
+.tablewrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; font-size: 14px; }
+.tablewrap table { width: 100%; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: var(--soft); color: var(--ink); }
+tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 860px) { .doc { grid-template-columns: 1fr; gap: 20px; } .toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px 14px; } }
+
+/* tutorial lessons */
+.steps { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1400px; margin: 0 auto; padding: 8px max(20px, env(safe-area-inset-right, 0px)) 18px max(20px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
+.steps button { display: inline-flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px 5px 5px; color: var(--text); white-space: nowrap; font-size: 14px; }
+.steps button:hover { border-color: var(--accent); }
+.steps .num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--muted); font: 600 12px var(--head); }
+.steps button[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.steps button[aria-current="true"] .num { background: var(--accent); color: #fff; }
+.pg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; max-width: 1400px; margin: 0 auto; padding: 28px max(20px, env(safe-area-inset-right, 0px)) 64px max(20px, env(safe-area-inset-left, 0px)); }
+@media (max-width: 980px) { .pg { grid-template-columns: minmax(0, 1fr); } }
+.lesson h1 { font-size: 28px; margin: 0 0 6px; line-height: 1.2; }
+.lesson .sum { color: var(--muted); margin: 0 0 16px; font-size: 17px; }
+.lesson p { margin: 0 0 12px; }
+.src { border: 1px solid var(--line); border-radius: 12px; background: var(--soft); overflow: auto; max-height: 70vh; margin: 14px 0; padding: 8px 0; }
+.src .ln { display: flex; min-width: max-content; line-height: 1.65; }
+.src .ln i { font-style: normal; width: 3.2em; flex: none; text-align: right; padding-right: 14px; color: #b3aca2; user-select: none; font-family: var(--mono); font-size: 12px; }
+.src .ln code { background: none; border: 0; padding: 0 14px 0 0; font-size: 13px; white-space: pre; }
+.src .ln.hl { background: var(--wash); box-shadow: inset 3px 0 0 var(--accent); }
+.src .ln.err { background: var(--fail-wash); box-shadow: inset 3px 0 0 var(--fail); }
+.src .ln.add { background: var(--add-wash); }
+.src .ln.del { background: var(--del-wash); }
+.src .ln.add code, .src .ln.del code { padding-left: 4px; }
+.k { color: var(--kw); } .n { color: var(--num); } .c { color: var(--com); font-style: italic; } .s { color: var(--str); }
+details.proof { margin: 4px 0 8px; }
+details.proof > summary { font-size: 14px; }
+details.proof .src { margin-top: 8px; }
+/* proof viewer: tactic steps in the proof text, goals beside (wide) or below (narrow) */
+.pv { container-type: inline-size; margin-top: 8px; }
+.pvbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 760px) {
+  .pvbody { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); align-items: start; }
+  .pvgoals { position: sticky; top: 76px; max-height: calc(100vh - 92px); }
+}
+.pv .pvcode { margin: 0; max-height: none; }
+.pvcode .st { border-radius: 3px; cursor: pointer; }
+.pvcode .st:hover, .pvcode .st.hov { background: rgba(31, 127, 208, .10); }
+.pvcode .st.sel { background: rgba(31, 127, 208, .20); box-shadow: 0 0 0 1px rgba(31, 127, 208, .45); }
+.pvcode .st.sel .st { background: none; box-shadow: none; }
+.pvcode .st.err { text-decoration: underline wavy var(--fail); text-underline-offset: 3px; }
+.pvgoals { position: sticky; bottom: 0; z-index: 2; max-height: 48vh; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.pvbar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; background: var(--soft); border-bottom: 1px solid var(--line); font-size: 13px; }
+.pvbar > button { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 1px 10px; font-size: 14px; }
+.pvbar > button:hover { border-color: var(--accent); }
+.pvbar .pc { color: var(--muted); font-size: 12px; }
+.pvbar .sp { flex: 1; }
+.pvbar .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.pvbar .seg button { background: var(--bg); border: 0; padding: 1px 9px; font-size: 13px; color: var(--muted); }
+.pvbar .seg button + button { border-left: 1px solid var(--line); }
+.pvbar .seg button[aria-pressed="true"] { background: var(--wash); color: var(--ink); }
+.pvbar .pi { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); white-space: nowrap; }
+.pvpanel { padding: 10px 12px 12px; }
+.pvpanel .gt { font-size: 13px; margin: 0 0 8px; }
+.pvpanel .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.pvpanel .msg { font-size: 13px; padding: 6px 10px; white-space: pre-wrap; font-family: var(--mono); }
+.goal { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); margin: 0 0 8px; overflow-x: auto; }
+.goal .gh { margin: 0; padding: 3px 10px; font: 500 12px var(--ui); color: var(--muted); background: var(--soft); border-bottom: 1px solid var(--line); }
+.goal .gcase { font-family: var(--mono); color: var(--deep); margin-left: 6px; }
+.goal .hyps { padding: 6px 10px; border-bottom: 1px solid var(--ink); margin: 0 0 0; }
+.goal .hyps > div { white-space: pre; }
+.goal .hyps > div.new { background: var(--add-wash); box-shadow: inset 2px 0 0 var(--add); padding-left: 4px; margin-left: -6px; }
+.goal .hyps .cut { color: var(--muted); font-style: italic; font-family: var(--ui); font-size: 12px; }
+.goal .tgt { padding: 6px 10px; white-space: pre; }
+.goal .turn { color: var(--accent); font-weight: 500; }
+.nogoals { font-size: 13px; color: var(--green); margin: 0 0 8px; }
+.pvcode .igs { padding: 4px 14px 8px 3.2em; background: var(--bg); border-block: 1px solid var(--line); }
+.pvcode .ig { margin: 6px 0 0 14px; }
+.pvcode .ig > .gh { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.pvcode .ig .goal { display: inline-block; min-width: min(420px, 100%); max-width: 100%; vertical-align: top; }
+.pvcode .ig .nogoals { font-family: var(--ui); }
+.try { margin-top: 28px; padding: 20px 22px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+.try h2 { font-size: 19px; margin: 0 0 10px; }
+.try ol { padding-left: 20px; margin: 0; }
+.try li { margin-bottom: 14px; }
+details { margin-top: 6px; }
+summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500; }
+.answer { border-left: 2px solid var(--accent); padding: 4px 0 4px 14px; margin-top: 8px; }
+.answer .res { font-size: 14px; margin: 6px 0 10px; }
+.answer .src { background: var(--bg); }
+.viewing { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--wash); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
+.tabs { display: inline-flex; gap: 2px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 18px; max-width: 100%; overflow-x: auto; }
+.tabs button { background: none; border: 0; border-radius: 999px; padding: 6px 16px; color: var(--muted); white-space: nowrap; font-size: 14px; font-weight: 500; }
+.tabs button[aria-selected="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(40, 30, 20, .12); }
+.pane { min-width: 0; }
+.msg { background: var(--fail-wash); border-left: 3px solid var(--fail); padding: 10px 14px; margin: 0 0 12px; border-radius: 8px; }
+.msg b { color: var(--fail); }
+.facts { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+.facts div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; min-width: 110px; }
+.facts div b { display: block; font: 600 26px/1.2 var(--head); color: var(--ink); }
+.facts div span { color: var(--muted); font-size: 13px; }
+.sched { font-family: var(--mono); font-size: 14px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; overflow-x: auto; white-space: nowrap; }
+.rules td.nm button { background: none; border: 0; padding: 0; color: var(--link); font-family: var(--mono); font-size: 13px; }
+.sub { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.sub button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 14px; color: var(--muted); }
+.sub button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--wash); }
+.grid { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; }
+.grid table { font-family: var(--mono); font-size: 12px; border-collapse: separate; border-spacing: 0; }
+.grid th, .grid td { border: 0; padding: 0; background: none; }
+.grid th.rn { position: sticky; left: 0; background: var(--bg); padding: 0 10px 0 10px; text-align: right; font-weight: 400; white-space: nowrap; z-index: 1; color: var(--text); }
+.grid td { width: 18px; min-width: 18px; height: 22px; }
+.grid td span { display: block; margin: 3px 1px; height: 14px; border-radius: 3px; }
+.grid td.f span { background: var(--accent); }
+.grid td.b span { background: var(--blocked); }
+.grid td.g span { background: none; box-shadow: inset 0 0 0 1px var(--guard); }
+.grid td.sel { background: var(--wash); }
+.grid thead td { height: 18px; color: var(--muted); font-size: 10px; text-align: center; cursor: pointer; }
+.grid tbody td { cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+.legend .f { background: var(--accent); } .legend .b { background: var(--blocked); } .legend .g { box-shadow: inset 0 0 0 1px var(--guard); }
+.ctl { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.ctl button { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; }
+.ctl input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.kv table { width: 100%; font-family: var(--mono); font-size: 13px; }
+.kv td { padding: 4px 8px; }
+.kv td:last-child { text-align: right; }
+.kv tr.chg td { background: var(--wash); }
+.kv .old { color: var(--muted); }
+.code { border: 1px solid var(--line); border-radius: 12px; background: var(--soft); overflow: auto; max-height: 72vh; padding: 8px 0; }
+.code .ln { display: flex; min-width: max-content; line-height: 1.6; }
+.code .ln i { font-style: normal; width: 3.6em; flex: none; text-align: right; padding-right: 14px; color: #b3aca2; user-select: none; font-family: var(--mono); font-size: 12px; }
+.code .ln code { background: none; border: 0; padding: 0 14px 0 0; font-size: 12.5px; white-space: pre; }
+.cells td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.empty { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* equivalence chain */
+.aside { font-size: 15px; color: var(--muted); margin: 10px 0 0; }
+.formula { font: 600 20px/1.3 var(--head); color: var(--ink); margin: 22px 0 0; letter-spacing: .01em; }
+.formula i, .chain i { font-style: normal; color: var(--accent); margin: 0 .35em; font-weight: 700; }
+.formula i.to, .chain i.to { color: var(--muted); }
+.pipe { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 64px minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; }
+.pipe .node { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: var(--bg); box-shadow: var(--shadow); min-width: 0; }
+.pipe .node b { display: block; font: 600 19px/1.25 var(--head); color: var(--ink); margin: 10px 0 6px; }
+.pipe .node b.inl { display: inline; font: 700 1em var(--head); color: var(--accent); margin: 0; }
+.pipe .node > span:last-child { font-size: 15px; }
+.tag { display: inline-block; font: 600 12px var(--mono); padding: 3px 9px; border-radius: 999px; background: var(--wash); color: var(--deep); }
+.tag.v { background: #fdf0e6; color: #a5521f; }
+.tag.sv { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.pipe .link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); }
+.pipe .link i { font-style: normal; font: 600 24px var(--head); }
+.pipe .link small { font-size: 12px; }
+.pipe .link.eq i { font-size: 44px; line-height: 1; color: var(--accent); }
+.pipe .link.eq small { color: var(--accent); font-weight: 600; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 0; margin: 28px 0 0; padding: 18px 20px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); font: 500 17px var(--head); color: var(--ink); }
+.chain i { font: 700 26px var(--head); }
+@media (max-width: 1080px) {
+  .pipe { grid-template-columns: 1fr; }
+  .pipe .link { flex-direction: row; gap: 10px; padding: 6px 0; }
+  .pipe .link i { transform: rotate(90deg); }
+  .pipe .link.eq i { transform: none; font-size: 34px; }
+}
+
+/* the docked goal panel overlays the top of the right-hand pane (no layout
+   shift) and only while the proof is on screen */
+#goaldock { position: sticky; top: 76px; z-index: 3; height: 0; overflow: visible; }
+#goaldock .pvgoals { position: static; max-height: calc(100vh - 96px); }
+@media (max-width: 680px) { .steps button { white-space: normal; text-align: left; } .pagehead h1 { font-size: 28px; } }
+
+</style>
+<style>
+/* pages: blue-route and the BOOM example */
+.pagehead .eyebrow { margin-bottom: 10px; }
+.band .lead + .lead { margin-top: -6px; }
+.route-demo { position: relative; width: 100%; max-width: 760px; margin: 28px auto 0; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); box-shadow: var(--shadow); overflow: hidden; outline: none; }
+.route-demo video { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; background: #06080e; }
+.route-demo:focus-visible { box-shadow: 0 0 0 3px var(--wash), var(--shadow); }
+.cap { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: 90ch; }
+.band .tablewrap { margin: 28px 0 0; }
+.tablewrap td.r, .tablewrap th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tablewrap tr.us td { background: var(--wash); }
+.notes { margin: 16px 0 0; padding-left: 20px; font-size: 14.5px; max-width: 90ch; }
+.notes li { margin-bottom: 6px; }
+.two2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 28px; }
+.two2 h3 { font-size: 20px; margin: 0 0 8px; }
+.two2 p { margin: 0 0 10px; font-size: 15.5px; }
+.two2 pre.cmd { margin-top: 12px; font-size: 13px; line-height: 1.7; }
+.lim { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lim li { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; font-size: 15px; }
+.lim b { display: block; font: 600 17px var(--head); color: var(--ink); margin-bottom: 4px; }
+.ex2 { margin-top: 28px; }
+.ex2 .src { max-height: none; background: var(--soft); }
+.ex2 .cap { margin-top: 0; }
+@media (max-width: 980px) { .two2, .lim { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="index.html"><img src="assets/logo-header.png" alt="xblue" width="125" height="40"></a>
+  <nav class="links" aria-label="Site"><a href="tutorial.html">Tutorial</a><a href="boom.html">BOOM example</a><a href="blueroute.html" aria-current="page">BlueRoute</a><a href="https://github.com/MJChku/xblue">GitHub</a></nav>
+</div></header>
+<main class="home">
+
+<section class="pagehead"><div class="in">
+  <p class="eyebrow">Detailed router</p>
+  <h1>BlueRoute</h1>
+  <p class="lead">blue-route turns a placed DEF into a routed DEF with zero DRC markers. It supports ASAP7 and Nangate45 today. It runs on its own, or inside OpenROAD-flow-scripts in place of the detailed router.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="eyebrow">Demo</p>
+  <h2>Routing BoomCore, in real time</h2>
+  <p class="lead">A replay of one blue-route run on BOOM's <code>BoomCore</code>, placed on ASAP7, at the speed it actually ran: one second here is one second of the router's wall clock. Wires appear as they are committed; during refinement, each of the 16 worker threads proposes local changes (one colour per worker), and you see which are kept and which are discarded.</p>
+  <div id="route-demo" class="route-demo"><video src="assets/boomcore-route.webm" autoplay muted playsinline controls loop preload="auto" poster="assets/boomcore-route.jpg" width="1080" height="1080" aria-label="Real-time replay of blue-route routing BoomCore on ASAP7"></video></div>
+  <p class="cap" id="route-demo-cap">BoomCore on ASAP7: 269,697 nets on M2–M7, colour by metal layer. This demo run took 52 s from starting the router to writing the routed DEF, on 16 threads (AMD EPYC 7702P), and the replay covers all of it. It is a separate run from the published benchmark below (78 s), which was timed on a different server. Every kept proposal is drawn; discarded ones are drawn for a fixed 1-in-16 sample, while the per-second counters count all of them.</p>
+</div></section>
+
+<section class="band"><div class="in case">
+  <div>
+    <p class="eyebrow">Benchmark</p>
+    <h2>BoomCore on ASAP7, against OpenROAD</h2>
+    <p class="lead">The published benchmark in the BlueRoute README: Chisel BOOM <code>BoomCore</code>, 263,936 standard cells (25,228 flops), 269,697 nets, no macros. Both routers start from the same placed and timing-repaired design, on 16 threads.</p>
+  </div>
+  <dl class="stats">
+    <div><dt>78 s</dt><dd>published routing wall for blue-route (README benchmark); OpenROAD's global and detailed routing take 1,566 s</dd></div>
+    <div><dt>0</dt><dd>DRC markers for blue-route; 1,187 for OpenROAD, counted by the same checker</dd></div>
+    <div><dt>3.0 GB</dt><dd>peak memory for blue-route; 35 GB for OpenROAD</dd></div>
+    <div><dt>2.09M</dt><dd>vias for blue-route; 2.55M for OpenROAD, at about the same wirelength</dd></div>
+  </dl>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="eyebrow">Results</p>
+  <h2>The full table</h2>
+  <div class="tablewrap"><table><thead><tr><th>Router</th><th class="r">Threads</th><th class="r">Routing wall</th><th class="r">DRC markers</th><th class="r">Opens</th><th class="r">Shorts</th><th class="r">Wirelength (µm)</th><th class="r">Vias</th></tr></thead><tbody>
+  <tr><td>OpenROAD (global + detailed route)</td><td class="r">16</td><td class="r">1,566 s</td><td class="r">1,187</td><td class="r">0</td><td class="r">0</td><td class="r">1,365,247</td><td class="r">2,554,288</td></tr>
+  <tr class="us"><td><b>blue-route</b></td><td class="r">16</td><td class="r"><b>78 s</b></td><td class="r"><b>0</b></td><td class="r">0</td><td class="r">0</td><td class="r"><b>1,363,359</b></td><td class="r"><b>2,094,509</b></td></tr>
+  </tbody></table></div>
+  <ul class="notes">
+    <li><b>DRC markers</b> are counted by OpenROAD's <code>drt::check_drc</code> over the whole die (tiled, deduplicated). OpenROAD's detailed router reports 0 internally on this run.</li>
+    <li>The OpenROAD time is global routing (164 s) plus detailed routing (1,402 s), stock ORFS ASAP7 settings. Timing repair after global routing is not counted; the shared input already includes it.</li>
+    <li>Peak memory: OpenROAD 35 GB, blue-route 3.0 GB.</li>
+    <li>Each router was timed on an otherwise idle Linux server. blue-route's output is identical at any thread count.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="eyebrow">What it does</p>
+  <h2>All of the routing, from pins to a clean DEF</h2>
+  <p class="lead">Layers, tracks, vias and pins come from the LEF. The design rules are a calibrated rule set per technology. blue-route does pin access, global planning, construction, refinement and DRC closure itself. It does not call OpenROAD's global or detailed router, and it does not read route guides.</p>
+  <ol class="flow">
+    <li><b>Placed DEF in</b><span>A placed design with no signal routing, such as ORFS's <code>5_1_grt</code> or <code>4_cts</code> result.</span></li>
+    <li><b>Clock rules kept</b><span>CTS clock nets keep their nondefault rule: double width and spacing.</span></li>
+    <li><b>Deterministic</b><span>The same input and seed give a byte-identical DEF at any thread count.</span></li>
+    <li><b>Routed DEF out</b><span>Everything in the input DEF, plus the routing of every signal net.</span></li>
+  </ol>
+  <p class="note">There are no tuning options: all limits are formulas of the design size. A net that already has signal routing stops the run with an error naming that net, and nothing is written. The <a href="boom.html">BOOM example</a>'s cores were routed with blue-route.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="eyebrow">Run it</p>
+  <h2>On its own, or inside OpenROAD-flow-scripts</h2>
+  <div class="two2">
+    <div>
+      <h3>Standalone</h3>
+      <p>Build <code>brx</code> with <code>make -j16 brx</code>. It needs Linux on x86-64, g++ with C++17 and OpenMP, zlib and the ASAP7 LEFs that ship with OpenROAD-flow-scripts. No Python and no OpenROAD are needed.</p>
+<pre class="cmd">./brx --lef-dir /path/to/asap7/lef \
+      --def placed.def --out routed.def --threads 16</pre>
+      <p class="note"><code>--threads</code> is 1 to 128, and the output is the same for any thread count. <code>--seed</code> defaults to 701. On <code>BoomCore</code>, reading the input takes about 6 s.</p>
+    </div>
+    <div>
+      <h3>In OpenROAD-flow-scripts</h3>
+      <p>Add two lines to an ASAP7 design's <code>config.mk</code>, then run the flow as usual. The hook replaces TritonRoute in step <code>5_2_route</code>; ORFS continues with fill, final reports and GDS.</p>
+<pre class="cmd">export BRX = /path/to/BlueRoute/brx
+export PRE_DETAIL_ROUTE_TCL = /path/to/BlueRoute/orfs/brx_route.tcl</pre>
+      <p class="note">Tested with the ORFS <code>gcd</code> and <code>aes</code> ASAP7 designs, from synthesis to final GDS.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="eyebrow">Scope</p>
+  <h2>Current scope and limits</h2>
+  <p class="lead">blue-route is judged with OpenROAD's checker, which is not part of the tool: <code>drt::check_drc</code> on the whole die, opens and shorts, placement unchanged against the input, and RC extraction followed by STA for timing.</p>
+  <ul class="lim">
+    <li><b>Two technologies so far</b>ASAP7 and Nangate45. The rule set is checked against <code>drt::check_drc</code> and the KLayout decks on both. A LEF rule it does not model stops the run with an error. Another PDK needs its rules checked first.</li>
+    <li><b>Clock nondefault rules</b>CTS clock nets keep their NDR (double width and spacing), as TritonRoute does.</li>
+    <li><b>Routing layers</b>By default, from the layer above the cell pin layer to the top layer whose rules are modelled (ASAP7: M2–M7; M1 only for pin access). <code>--layers</code> picks the range.</li>
+    <li><b>Macros</b>Designs with SRAM macros route clean on the ORFS ASAP7 references tested (<code>riscv32i</code>, <code>swerv_wrapper</code>, <code>cva6</code>), but macro pin access has seen less testing than standard cells.</li>
+  </ul>
+</div></section>
+
+</main>
+
+
+<footer class="foot"><div class="in">
+  <span>© 2026 Ma Jiacheng. PolyForm Noncommercial License 1.0.0.</span>
+  <span class="fl"><a href="tutorial.html">Tutorial</a><a href="boom.html">BOOM example</a><a href="blueroute.html">BlueRoute</a></span>
+</div></footer>
+
+</body>
+</html>
