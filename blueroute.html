@@ -354,6 +354,13 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 .rd-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 22px; background: var(--ink); border-radius: 2px; }
 .rd-scrub::-moz-range-thumb { width: 4px; height: 22px; background: var(--ink); border: 0; border-radius: 2px; }
 .rd-hint { flex: none; color: var(--muted); font-size: 12px; }
+html { scrollbar-gutter: stable; }
+.rd-x { font: 500 12px var(--ui); color: #8d97a4; margin-left: 6px; letter-spacing: 0; }
+.rd-speed { flex: none; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.rd-speed button { border: 0; background: var(--bg); color: var(--muted); font: 500 12px var(--ui); padding: 0 9px; height: 32px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.rd-speed button + button { border-left: 1px solid var(--line); }
+.rd-speed button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+@media (max-width: 560px) { .rd-speed button { padding: 0 7px; } }
 @media (max-width: 560px) { .rd-time { font-size: 17px !important; } .rd-hud { font-size: 11px; } .rd-legend { gap: 8px; font-size: 11px; } .rd-hint { display: none; } .rd-final { font-size: 13px; white-space: normal; text-align: center; width: 80%; } }
 .cap { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: 90ch; }
 .band .tablewrap { margin: 28px 0 0; }
@@ -391,39 +398,59 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
   <p class="eyebrow">Demo</p>
   <h2>Routing BoomCore, in real time</h2>
   <p class="lead">A replay of one blue-route run on BOOM's <code>BoomCore</code>, placed on ASAP7, at the speed it actually ran: one second here is one second of the router's wall clock. Blue is routed metal. New wires flash yellow as they are added; during refinement, wires the router removes flash red and the wires it adds flash yellow. The counters show the parallel exploration: changes proposed and kept per second across 16 threads.</p>
-  <div id="route-demo" class="route-demo" tabindex="0" data-base="assets/route/" aria-label="Real-time replay of blue-route routing BoomCore on ASAP7">
+  <div id="route-demo" class="route-demo" data-meta="RD_META" tabindex="0" data-base="assets/route/" aria-label="Real-time replay of blue-route routing BoomCore on ASAP7">
     <div class="rd-stage"><canvas width="960" height="960"></canvas>
-      <div class="rd-hud rd-hl"><span class="rd-time">0.0 s</span><span class="rd-phase">Reading the design</span></div>
-      <div class="rd-hud rd-hr"><span><em>nets routed</em><b class="rd-nets">0 / 269,697</b></span><span><em>proposals/s</em><b class="rd-props">–</b></span><span><em>kept/s</em><b class="rd-kept">–</b></span></div>
+      <div class="rd-hud rd-hl"><span class="rd-time"><span class="rd-tv">0.0 s</span><small class="rd-x">1×</small></span><span class="rd-phase">Reading the design</span></div>
+      <div class="rd-hud rd-hr"><span><em>nets routed</em><b class="rd-nets" data-c="nets">0 / 269,697</b></span><span><em>proposals/s</em><b class="rd-props" data-c="props">–</b></span><span><em>kept/s</em><b class="rd-kept" data-c="kept">–</b></span></div>
       <div class="rd-legend"><span><i style="background:#4f86d8"></i>routed</span><span><i style="background:#ffdb40"></i>new</span><span><i style="background:#ff4838"></i>removed</span></div>
       <p class="rd-final">Routed in 48.6 s · 0 DRC markers (OpenROAD check_drc)</p>
       <span class="rd-wait" hidden>loading…</span>
       <button type="button" class="rd-bigplay" hidden aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
     </div>
-    <div class="rd-bar"><button type="button" class="rd-btn" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><input class="rd-scrub" type="range" min="0" max="48.648" step="0.01" value="0" aria-label="Playhead (seconds)"><span class="rd-hint">scroll or pinch to zoom</span></div>
+    <div class="rd-bar"><button type="button" class="rd-btn" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><input class="rd-scrub" type="range" min="0" max="48.648" step="0.01" value="0" aria-label="Playhead (seconds)"><span class="rd-speed" role="group" aria-label="Playback speed"><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="10" aria-pressed="false">10×</button><button type="button" data-s="30" aria-pressed="false">30×</button></span><span class="rd-hint">scroll or pinch to zoom</span></div>
     <noscript><video class="rd-video" src="assets/route/fallback.webm" preload="none" controls muted playsinline poster="assets/route/final.jpg"></video></noscript>
   </div>
   <script>window.RD_META={"N":960,"fps":30,"tend":48.648,"f0":101,"fc":541,"fend":1459,"labels":[[0.0,1.944,"Reading the design"],[1.944,2.899,"Pin access"],[2.899,18.03,"Construction"],[18.03,43.979,"Refinement"],[43.979,47.673,"Closure"],[47.673,48.648,"Checking and writing the DEF"]],"nets":269697,"chunk":2.0,"chunks":[[18.0,20.0,"fl/09.bin",310680,678000],[20.0,22.0,"fl/10.bin",227681,499665],[22.0,24.0,"fl/11.bin",49803,132835],[24.0,26.0,"fl/12.bin",100989,263531],[26.0,28.0,"fl/13.bin",47908,131368],[28.0,30.0,"fl/14.bin",56963,155658],[30.0,32.0,"fl/15.bin",51989,144257],[32.0,34.0,"fl/16.bin",28607,81810],[34.0,36.0,"fl/17.bin",50124,140166],[36.0,38.0,"fl/18.bin",35415,100521],[38.0,40.0,"fl/19.bin",24688,71645],[40.0,42.0,"fl/20.bin",48035,135988],[42.0,44.0,"fl/21.bin",42396,121550],[44.0,46.0,"fl/22.bin",4320,12232],[46.0,48.0,"fl/23.bin",3632,10208]],"sample":1,"geom_every":16,"counters":{"dt":0.1,"nets":[394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,394,554,1134,1681,1944,1944,1944,41967,79558,93891,106048,130155,154073,171631,186184,202970,216792,228591,238011,243281,244566,245883,247086,248103,248792,249627,250827,251384,251945,252493,253022,253328,253629,253953,254234,254640,254895,255150,255461,255786,256001,256301,256611,256735,256830,257023,257189,257320,257484,257592,257722,257838,257935,258055,258202,258327,258466,258543,258667,258732,258806,258884,258956,259071,259134,259214,259280,259334,259416,259538,259582,259649,259700,259748,259807,259853,259944,260038,260102,260144,260215,260250,260292,260362,260403,260431,260465,260540,260648,260716,260754,260790,260885,260955,261002,261056,261184,261262,261316,261361,261411,261450,261474,261549,261573,261626,261650,261696,261740,261780,261810,261829,261847,261855,261869,261889,261902,261903,261916,261937,261955,266669,269609,269646,269658,269667,269679,269679,269679,269683,269690,269692,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697,269697],"props":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3443,10377,17499,27681,34883,45031,52103,62341,69297,79604,83099,86426,86337,83929,86312,83733,86353,84334,86518,85233,86600,84754,86677,86981,86646,89440,94816,113547,135207,153135,175630,194165,212159,231031,248731,254318,248622,230884,210823,194915,175133,159369,143656,127886,112147,107301,107375,106574,104765,104354,102230,101099,100892,102308,104261,120339,132745,146187,161234,177115,189919,201830,219477,228563,242568,238767,238770,238700,237156,238811,238898,239295,239092,239244,223136,210736,199718,188953,177564,160172,149410,138707,122315,112415,113729,115103,115556,115230,114041,115132,115280,131590,147787,164196,173635,189021,201431,216959,235149,250708,262061,260687,255213,255081,255167,255197,257865,254909,245506,232754,223526,207684,195643,178410,167551,150568,135554,124955,118953,116524,115816,114974,115953,116409,115314,135672,155638,166026,179921,196420,211275,229489,245950,262682,280908,272102,268388,273347,274578,273987,274631,264288,246945,229619,212267,201466,186993,173163,154894,140299,125600,118598,118771,118836,119220,119757,121429,133099,153768,168468,184663,202978,224107,235529,258099,274131,287417,289838,288485,294226,292759,291834,280645,272083,249732,232378,215335,199444,185755,164896,149473,132124,122539,122739,124761,128876,128666,136141,150928,170694,186795,209975,226969,245838,261903,275118,293048,306256,305363,300712,302457,300924,290203,268145,249582,233949,215832,199216,182239,166600,147067,126544,123174,124352,128754,127111,127661,137639,155227,175745,199484,216136,236133,257630,271836,295761,313179,321012,322073,321081,318420,321438,321340,317788,321375,321889,327711,327941,330443,329533,331690,333829,334442,333697,334285,333749,334035,334413,335873,339293,339908,340873,340861,346558,341700,347799,347859,333877,299225,264574,229719,194998,160206,125355,96483,55673,20886,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"kept":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2664,7947,13276,21049,26502,34340,39674,47520,52795,60720,63315,65809,65860,63819,65885,63725,65923,64206,66101,64983,66185,64653,66287,66537,66296,68538,64669,60709,55976,51377,47407,43350,38603,34917,29909,24708,24045,24624,25618,26977,28040,29437,30859,32170,33616,34486,34697,34748,34142,34109,33447,33039,32936,33440,32100,30770,29630,28988,28865,27512,26721,25834,25008,22968,23419,23399,23624,23744,23600,24042,24158,24432,24565,24833,25357,26479,27428,28486,29343,29931,31003,32116,32932,34128,34484,34864,35059,34982,34488,34950,34842,32766,30748,29062,26927,24754,23122,21437,20182,18406,16779,16977,16797,16832,16950,17117,17223,17125,17899,20295,22401,23761,25326,26729,28351,29722,31180,33521,34836,34105,34182,34020,34451,34566,33893,32142,30112,27586,25123,23048,20605,18929,16859,14900,13714,13663,13757,13959,13985,13978,14167,16238,17876,19511,21141,23209,25641,28237,29572,32082,34259,33920,34048,34097,34351,34513,34893,31870,30333,27524,25099,23210,21204,19201,17131,14746,11653,11861,12068,12238,12300,12446,14042,16763,18640,20616,22625,25006,28030,30448,32555,34313,34812,35073,35821,36780,36773,35229,31942,29154,26826,24735,22505,19454,16533,13477,11467,10509,10449,10618,10763,10954,13179,15203,17362,19912,21734,25335,27749,29950,31904,34233,34940,35296,36252,35787,36056,33397,30877,28425,26137,23540,20513,18085,14891,12786,10567,9452,9599,9659,9876,9765,9582,9486,9360,9248,9054,8871,8711,8652,8425,8461,8625,8652,8694,8522,8400,8352,8237,8091,8010,8000,7890,7763,7769,7920,8093,7889,7123,6369,5574,4758,3920,3109,2295,1420,544,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"totals":{"attempts":5214985,"kept":697643}};</script>
-  <script>/* Real-time route replay, Canvas 2D. Expects window.RD_META (inlined) and the #route-demo markup.
-   The picture is a pure function of the playhead time, so scrubbing is free.
+  <script>/* Route replay player, Canvas 2D. One instance per .route-demo[data-meta] element; data-meta names the
+   window global holding that replay's meta (inlined). Two board models:
+   model 'img' (blue-route): the picture is a pure function of the playhead time, so scrubbing is free.
    Board (960 x 960): build.webp R = construction-end grey, G = first-wire time, B = full-density time;
                       refine.webp R = final grey, G = refinement change time (8-bit time codes, see meta).
-   Changes: fl/NN.bin gzip chunks of removed (red) / added (yellow) pixel runs per frame. */
+   Changes: fl/NN.bin gzip chunks of removed (red) / added (yellow) pixel runs per frame.
+   model 'ev' (TritonRoute): the board is a stream of pixel level changes in the same chunks, applied in
+   order; snapshots every few chunks make backward seeks cheap. Chunks load lazily, ahead of the playhead.
+   Speed: 1x / 10x / 30x of the router's wall clock; the clock always shows router seconds. */
 (function () {
   'use strict';
-  var M = window.RD_META, root = document.getElementById('route-demo');
-  if (!M || !root) return;
+  var nInit = 0;
+  function boot() {                       // runs now and again at DOMContentLoaded (replays further down the page)
+    var rs = document.querySelectorAll('.route-demo[data-meta]');
+    for (var i = 0; i < rs.length; i++) if (!rs[i].__rd) { rs[i].__rd = 1; later(rs[i], nInit++); }
+  }
+  function later(root, idx) {            // lazy replays are built only when they come near the viewport
+    var M = window[root.getAttribute('data-meta')];
+    if (!M || !M.lazy || !('IntersectionObserver' in window)) { player(root, idx); return; }
+    var io = new IntersectionObserver(function (es) {
+      for (var e = 0; e < es.length; e++) if (es[e].isIntersecting) { io.disconnect(); player(root, idx); return; }
+    }, { rootMargin: '600px 0px 600px 0px' });
+    io.observe(root);
+  }
+  function player(root, idx) {
+  var M = window[root.getAttribute('data-meta')];
+  if (!M) return;
+  var tag = idx ? String(idx + 1) : '', EV = M.model === 'ev', speed = M.speed || 1;
   var base = root.getAttribute('data-base') || 'assets/route/';
-  var stats = window.__rd = { start: performance.now(), firstFrame: 0, firstMoving: 0, firstBoard: 0, stalls: 0, stallMs: 0,
-                              frames: 0, maxGap: 0, gaps50: 0, done: false };
+  var stats = window['__rd' + tag] = { start: performance.now(), firstFrame: 0, firstMoving: 0, firstBoard: 0, stalls: 0, stallMs: 0,
+                              frames: 0, maxGap: 0, gaps50: 0, done: false, visible: 0, bytes: 0 };
   var cv = root.querySelector('canvas'), ctx = cv.getContext('2d', { alpha: false });
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var playing = false;
   if (!ctx || !window.fetch || !window.Promise || !window.Uint32Array) { fallback(); return; }
   function fallback() {
-    var v = document.createElement('video');
-    v.src = base + 'fallback.webm'; v.preload = 'none'; v.controls = true; v.muted = true; v.playsInline = true;
-    v.poster = base + 'final.jpg'; v.className = 'rd-video';
+    var v;
+    if (M.video === false) { v = document.createElement('img'); v.src = base + 'final.jpg'; v.alt = ''; }
+    else { v = document.createElement('video'); v.src = base + 'fallback.webm'; v.preload = 'none'; v.controls = true; v.muted = true; v.playsInline = true; v.poster = base + 'final.jpg'; }
+    v.className = 'rd-video';
     var st = root.querySelector('.rd-stage'); if (st) st.replaceWith(v);
     var bar = root.querySelector('.rd-bar'); if (bar) bar.remove();
     playing = false;
@@ -431,13 +458,13 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
 
   // ---------------- DOM ----------------
   var $ = function (s) { return root.querySelector(s); };
-  var elT = $('.rd-time'), elPh = $('.rd-phase'), elNets = $('.rd-nets'), elProps = $('.rd-props'), elKept = $('.rd-kept');
+  var elT = $('.rd-tv') || $('.rd-time'), elPh = $('.rd-phase'), elX = $('.rd-x'), cEls = root.querySelectorAll('[data-c]');
   var elFinal = $('.rd-final'), elBtn = $('.rd-btn'), elScrub = $('.rd-scrub'), elWait = $('.rd-wait'), elBig = $('.rd-bigplay');
   var fmt = function (n) { return (n || 0).toLocaleString('en-US'); };
   var TEND = M.tend, FPS = M.fps, N = M.N, NN = N * N;
   elScrub.max = TEND;
   (function () {   // phase bands on the scrubber
-    var cols = ['#9aa3ad', '#b9a76a', '#e0b83a', '#d0d6de', '#c98c7c', '#9aa3ad'], st = [];
+    var cols = M.bands || ['#9aa3ad', '#b9a76a', '#e0b83a', '#d0d6de', '#c98c7c', '#9aa3ad'], st = [];
     M.labels.forEach(function (l, i) {
       var a = (l[0] / TEND * 100).toFixed(2), b = (Math.min(l[1], TEND) / TEND * 100).toFixed(2);
       st.push(cols[i % cols.length] + ' ' + a + '%', cols[i % cols.length] + ' ' + b + '%');
@@ -485,12 +512,37 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
   }
   function advance(F) {
     if (!ready) return;
+    if (EV) { advanceEv(F); return; }
     if (curF < 0 || F < curF || F - curF > 90) { full(F); return; }
     if (F === curF) return;
     var a = curF;
     touch(byTf, kTf, a, F, F); touch(byTu, kTu, a, F, F); touch(byTr, kTr, a, F, F);
     for (var g = 1; g < GLOW.length; g++) touch(byTf, kTf, a - GLOW[g], F - GLOW[g], F);
     touch(byTf, kTf, a - GLOWF, F - GLOWF, F);
+    curF = F; dirty = true;
+  }
+  var lev = EV ? new Uint8Array(NN) : null, snaps = {}, SNAPK = M.snapEvery || 12, ptrC = 0, ptrJ = 0;
+  if (EV) snaps[0] = new Uint8Array(NN);
+  function restoreEv(F) {                 // nearest snapshot at or before F, then replay forward
+    var s = 0;
+    for (var k in snaps) { k = +k; if (k > s && chunks[k].t0 * FPS <= F) s = k; }
+    lev.set(snaps[s]);
+    for (var p = 0; p < NN; p++) px32[p] = lut[1792 + lev[p]];
+    ptrC = s; ptrJ = 0; curF = chunks[s].t0 * FPS - 1;
+  }
+  function advanceEv(F) {
+    if (curF < 0 || F < curF) restoreEv(F);
+    while (ptrC < chunks.length) {
+      var c = chunks[ptrC]; if (!c.f) break;
+      if (ptrJ === 0 && ptrC % SNAPK === 0 && !snaps[ptrC]) snaps[ptrC] = lev.slice();
+      var bf = c.bf, bp = c.bp, bl = c.bl, n = bf.length, j = ptrJ;
+      while (j < n && bf[j] <= F) { var p = bp[j]; lev[p] = bl[j]; px32[p] = lut[1792 + bl[j]]; j++; }
+      ptrJ = j;
+      if (j < n) break;
+      var nx = chunks[ptrC + 1];
+      if (!nx || nx.t0 * FPS > F) break;
+      ptrC++; ptrJ = 0;
+    }
     curF = F; dirty = true;
   }
   function sortBy(codes, stride, off, a, b) {   // counting sort of pixel ids by 8-bit time code (0 = never)
@@ -554,8 +606,9 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     return out.buffer.slice(0, op);
   }
 
-  var boardNeed = M.f0 / FPS - 0.05;
+  var boardNeed = EV ? 0 : M.f0 / FPS - 0.05;
   var chunks = M.chunks.map(function (c) { return { t0: c[0], t1: c[1], url: base + c[2], n: c[3], loading: false, f: null }; });
+  var refineReady = false, tRefine = EV ? 0 : M.fc / FPS - 0.05;
   function loadPixels(url) {
     var toData = function (src) {
       var c = document.createElement('canvas'); c.width = N; c.height = N;
@@ -571,8 +624,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
   }
   var yieldTask = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
   // stage 1: construction (grey, first-wire and full-density times); stage 2: refinement (final grey, change time)
-  var refineReady = false, tRefine = M.fc / FPS - 0.05;
-  C = new Uint8Array(NN); Fv = new Uint8Array(NN); tf = new Float32Array(NN); tu = new Float32Array(NN); tr = new Float32Array(NN).fill(1e9);
+  if (!EV) { C = new Uint8Array(NN); Fv = new Uint8Array(NN); tf = new Float32Array(NN); tu = new Float32Array(NN); tr = new Float32Array(NN).fill(1e9); }
   function decodeSlices(d, fn) {           // per-pixel decode in slices, so no long task blocks the clock
     var p = 0, S = 1 << 17;
     return (function step() {
@@ -581,12 +633,17 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
       return p < NN ? yieldTask().then(step) : Promise.resolve();
     })();
   }
-  loadPixels(base + 'build.webp').then(function (d) {
+  function startLoad() {
+    if (stats.loadStart) return;
+    stats.loadStart = performance.now();
+    if (EV) { ready = true; refineReady = true; curF = -1; pump(); kick(); return; }
+    loadPixels(base + 'build.webp').then(function (d) {
     pump2();
     return decodeSlices(d, function (p, c, a, u) { C[p] = c; tf[p] = dec(a, M.f0, M.fc); tu[p] = dec(u, M.f0, M.fc); })
       .then(yieldTask).then(function () { var s = sortBy(d, 4, 1, M.f0, M.fc); byTf = s[0]; kTf = s[1]; })
       .then(yieldTask).then(function () { var s = sortBy(d, 4, 2, M.f0, M.fc); byTu = s[0]; kTu = s[1]; byTr = new Uint32Array(0); kTr = new Float32Array(0); });
   }).then(function () { ready = true; curF = -1; kick(); }).catch(function (e) { console.error(e); fallback(); });
+  }
   var refineP = null;
   function pump2() {                      // the refinement image, then the change chunks in time order
     if (refineP) return;
@@ -602,6 +659,16 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
   }
   var inflight = 0;
   function pump() {
+    if (EV) {                             // in time order, up to LOOK router seconds ahead of the playhead
+      if (!stats.loadStart) return;
+      var look = t + Math.max(20, speed * 15);
+      for (var e = 0; e < chunks.length && inflight < 3; e++) {
+        var ce = chunks[e]; if (ce.t0 > look) break;
+        if (ce.f || ce.loading) continue;
+        ce.loading = true; inflight++; fetchChunk(ce);
+      }
+      return;
+    }
     if (!refineP) return;
     for (var i = 0; i < chunks.length && inflight < 2; i++) {
       var c = chunks[i]; if (c.f || c.loading) continue;
@@ -614,7 +681,19 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
       if (typeof DecompressionStream !== 'undefined') return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       return r.arrayBuffer().then(gunzip);
     }).then(function (ab) {
-      var dv = new DataView(ab), n = dv.getUint32(0, true), f = dv.getUint32(4, true), o = 8;
+      stats.bytes += ab.byteLength;
+      var dv = new DataView(ab), n, f, o;
+      if (EV) {                             // board level changes, then the flash runs
+        var nb = dv.getUint32(0, true), fb = dv.getUint32(8, true); n = dv.getUint32(4, true); o = 12;
+        var bdf = new Uint8Array(ab, o, nb), q0 = new Uint8Array(ab, o + nb, nb), q1 = new Uint8Array(ab, o + 2 * nb, nb), q2 = new Uint8Array(ab, o + 3 * nb, nb);
+        var bf = new Float32Array(nb), bp = new Uint32Array(nb), bl = new Uint8Array(nb), fr0 = fb, pp = 0;
+        bl.set(new Uint8Array(ab, o + 4 * nb, nb)); o += 5 * nb;
+        for (var b = 0; b < nb; b++) {
+          if (bdf[b]) { fr0 += bdf[b]; pp = 0; }
+          pp += q0[b] | (q1[b] << 8) | (q2[b] << 16); bf[b] = fr0; bp[b] = pp;
+        }
+        c.bf = bf; c.bp = bp; c.bl = bl; f = fb;
+      } else { n = dv.getUint32(0, true); f = dv.getUint32(4, true); o = 8; }
       var df = new Uint8Array(ab, o, n); o += n;
       var plane = function () { var lo = new Uint8Array(ab, o, n), hi = new Uint8Array(ab, o + n, n); o += 2 * n; return [lo, hi]; };
       var X = plane(), Y = plane(), Lf = plane();
@@ -629,6 +708,11 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     }).catch(function (e) { console.error(e); c.loading = false; inflight--; setTimeout(pump, 500); });
   }
   function haveData(t) {
+    if (EV) {                              // the board needs every chunk up to t, in order
+      if (!ready) return false;
+      for (var e = 0; e < chunks.length; e++) { var ce = chunks[e]; if (ce.t0 > t) break; if (!ce.f) return false; }
+      return true;
+    }
     if (t >= boardNeed && !ready) return false;
     if (t >= tRefine && !refineReady) return false;
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; if (c.t0 <= t && t < c.t1 + 0.5 && !c.f) return false; }
@@ -677,7 +761,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     if (prevNow && playing) { var gap = now - prevNow; if (gap > stats.maxGap) stats.maxGap = gap; if (gap > 50) stats.gaps50++; }
     prevNow = playing ? now : 0;
     if (playing && !scrubbing) {
-      var dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+      var dt = Math.max(0, Math.min(0.25, (now - last) / 1000)) * speed;
       if (haveData(t + dt)) {
         if (stalled) { stalled = false; stats.stallMs += now - stallStart; elWait.hidden = true; }
         t += dt;
@@ -685,10 +769,12 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
       if (t >= TEND) { t = TEND; setPlaying(false); stats.done = true; root.classList.add('ended'); }
     }
     last = now;
+    if (EV && playing) pump();
     draw();
     if (playing) kick();
   }
-  var FL = 12;   // flash length in frames (0.4 s)
+  function flen() { return Math.max(2, Math.round(0.4 * speed * FPS)); }
+  var FL = flen();   // flash length in frames: 0.4 s of viewing time
   var COLS = [[255, 72, 56], [255, 219, 64]];   // removed (red), new (yellow)
   function composite(F) {          // board + flashing runs, blended per pixel on the 960 grid
     out32.set(px32);
@@ -721,7 +807,7 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     var showBoard = ready && t >= boardNeed;
     if (showBoard) advance(Math.floor(F));
     var flashes = false;
-    if (showBoard) for (var ci = 0; ci < chunks.length; ci++) { var cc = chunks[ci]; if (cc.f && cc.t1 * FPS >= F - FL && cc.t0 * FPS <= F) flashes = true; }
+    if (showBoard && t < TEND) for (var ci = 0; ci < chunks.length; ci++) { var cc = chunks[ci]; if (cc.f && cc.t1 * FPS >= F - FL && cc.t0 * FPS <= F) flashes = true; }
     if (dirty || flashes || flashWas) {
       if (showBoard) {
         if (flashes && composite(F)) { octx.putImageData(outImg, 0, 0); flashWas = true; }
@@ -738,21 +824,26 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
     stats.frames++;
   }
   function hud() {
-    var i = Math.max(0, Math.min(M.counters.nets.length - 1, Math.floor(t / M.counters.dt + 1e-6)));
+    var CL = (M.counters.nets || M.counters.drc).length;
+    var i = Math.max(0, Math.min(CL - 1, Math.floor(t / M.counters.dt + 1e-6)));
     var ph = M.labels[M.labels.length - 1][2];
     for (var k = 0; k < M.labels.length; k++) if (t >= M.labels[k][0] && t < M.labels[k][1]) { ph = M.labels[k][2]; break; }
     if (t >= TEND) ph = 'Done';
-    var refine = t >= M.labels[3][0] && t < TEND;
-    var key = t.toFixed(1) + ph + i;
+    var refine = !EV && t >= M.labels[3][0] && t < TEND;
+    var key = t.toFixed(1) + ph + i + 'x' + speed;
     if (key === lastHud) return;
     var pn = performance.now();
     if (!stats.firstFrame) stats.firstFrame = pn; else if (!stats.firstMoving) stats.firstMoving = pn;
     lastHud = key;
     elT.textContent = t.toFixed(1) + ' s';
+    if (elX) elX.textContent = speed + '×';
     elPh.textContent = ph;
-    elNets.textContent = fmt(M.counters.nets[i]) + ' / ' + fmt(M.nets);
-    elProps.textContent = refine ? fmt(M.counters.props[i]) : '–';
-    elKept.textContent = refine ? fmt(M.counters.kept[i]) : '–';
+    for (var ce = 0; ce < cEls.length; ce++) {
+      var el = cEls[ce], k = el.getAttribute('data-c'), arr = M.counters[k], v = arr ? arr[Math.min(i, arr.length - 1)] : null;
+      el.textContent = k === 'nets' ? fmt(v) + ' / ' + fmt(M.nets)
+        : k === 'work' ? (v == null || v < 0 ? '–' : Math.floor(v / 10) + '%')
+        : ((k === 'props' || k === 'kept') && !refine) || v == null || v < 0 ? '–' : fmt(v);
+    }
     if (!scrubbing) elScrub.value = t;
     elFinal.classList.toggle('on', t >= TEND);
     root.classList.toggle('ended', t >= TEND);
@@ -769,36 +860,74 @@ summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500
   root.addEventListener('keydown', function (e) {
     if (e.target === elScrub) return;
     if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
-    else if (e.key === 'ArrowRight') { t = Math.min(TEND, t + 2); dirty = true; kick(); }
-    else if (e.key === 'ArrowLeft') { t = Math.max(0, t - 2); dirty = true; kick(); }
+    else if (e.key === 'ArrowRight') { t = Math.min(TEND, t + 2 * speed); dirty = true; pump(); kick(); }
+    else if (e.key === 'ArrowLeft') { t = Math.max(0, t - 2 * speed); dirty = true; kick(); }
   });
-  elScrub.addEventListener('input', function () { scrubbing = true; t = +elScrub.value; root.classList.toggle('ended', t >= TEND); dirty = true; kick(); });
+  elScrub.addEventListener('input', function () { scrubbing = true; t = +elScrub.value; root.classList.toggle('ended', t >= TEND); dirty = true; pump(); kick(); });
+  var spBtns = root.querySelectorAll('.rd-speed button');
+  function setSpeed(x) {
+    speed = x; FL = flen(); last = performance.now(); lastHud = ''; dirty = true;
+    for (var b = 0; b < spBtns.length; b++) spBtns[b].setAttribute('aria-pressed', +spBtns[b].getAttribute('data-s') === x ? 'true' : 'false');
+    pump(); kick();
+  }
+  for (var sb = 0; sb < spBtns.length; sb++) spBtns[sb].addEventListener('click', function () { setSpeed(+this.getAttribute('data-s')); });
+  if (spBtns.length) setSpeed(speed);
   elScrub.addEventListener('change', function () { scrubbing = false; last = performance.now(); kick(); });
   window.addEventListener('resize', function () { dirty = true; kick(); });
   // test hooks: seek, and the board's grey channel (base64) at the playhead
-  window.__rdSeek = function (s) { setPlaying(false); t = Math.max(0, Math.min(TEND, s)); dirty = true; draw(); return ready && refineReady; };
-  window.__rdGrey = function () {
+  window['__rdSeek' + tag] = function (s) { startLoad(); setPlaying(false); t = Math.max(0, Math.min(TEND, s)); dirty = true; pump(); draw(); return ready && refineReady && haveData(t) && (!EV || curF >= Math.floor(t * FPS)); };
+  window['__rdSpeed' + tag] = setSpeed;
+  window['__rdGrey' + tag] = function () {
     var g = new Uint8Array(NN), s = '';
     for (var p = 0; p < NN; p++) g[p] = (out32[p] >> 8) & 255;
     for (var i = 0; i < NN; i += 32768) s += String.fromCharCode.apply(null, g.subarray(i, i + 32768));
     return btoa(s);
   };
 
-  // start: play at once when visible (reduced motion: paused, with a play button)
+  // start: load (lazy replays: once near the viewport), play when visible (reduced motion: paused, with a play button)
+  if (!M.lazy) startLoad();
   draw();
   if (reduce) setPlaying(false);
-  else if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window) {
     var started = false;
+    if (M.lazy) new IntersectionObserver(function (es) {
+      for (var e = 0; e < es.length; e++) if (es[e].isIntersecting) startLoad();
+    }, { rootMargin: '600px 0px 600px 0px' }).observe(root);
     new IntersectionObserver(function (es) {
       es.forEach(function (en) {
+        if (en.isIntersecting && !stats.visible) { stats.visible = performance.now(); startLoad(); }
+        if (reduce) return;
         if (en.isIntersecting && !started) { started = true; setPlaying(true); }
         else if (!en.isIntersecting && playing && started && t < TEND) { setPlaying(false); started = false; }
       });
     }, { threshold: 0.2 }).observe(root);
-  } else setPlaying(true);
+  } else { startLoad(); if (!reduce) setPlaying(true); }
+  }
+  boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 })();
 </script>
   <p class="cap" id="route-demo-cap">BoomCore on ASAP7: 269,697 nets on M2–M7. This demo run took 48.6 s from starting the router to writing the routed DEF, on 16 threads (AMD EPYC 7702P), and the replay covers all of it. It is a separate run from the published benchmark below (78 s), which was timed on a different server. Drawn at 960 × 960 pixels: each pixel's brightness is the wire density there, and a red or yellow flash marks pixels where wires were removed or added in that frame. Scrub the bar to jump; scroll, pinch or double-click to zoom.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="eyebrow">Demo</p>
+  <h2>The same design in OpenROAD's TritonRoute</h2>
+  <p class="lead">OpenROAD's detailed router routing the same placed <code>BoomCore</code> with the stock ORFS settings: track assignment, the initial route, then repair iterations until no violations are left. It is drawn the same way, and plays at 10× by default.</p>
+  <div id="route-demo-tr" class="route-demo" data-meta="RD_META_TR" tabindex="0" data-base="assets/route-tr/" aria-label="Replay of OpenROAD TritonRoute routing BoomCore on ASAP7">
+    <div class="rd-stage"><canvas width="960" height="960"></canvas>
+      <div class="rd-hud rd-hl"><span class="rd-time"><span class="rd-tv">0.0 s</span><small class="rd-x">10×</small></span><span class="rd-phase">Reading the design</span></div>
+      <div class="rd-hud rd-hr"><span><em>violations</em><b data-c="drc">–</b></span><span><em>workers done</em><b data-c="work">–</b></span></div>
+      <div class="rd-legend"><span><i style="background:#4f86d8"></i>routed</span><span><i style="background:#ffdb40"></i>new</span><span><i style="background:#ff4838"></i>removed</span></div>
+      <p class="rd-final">Detailed route took 1,951 s · 0 violations left (TritonRoute's own count)</p>
+      <span class="rd-wait" hidden>loading…</span>
+      <button type="button" class="rd-bigplay" hidden aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="rd-bar"><button type="button" class="rd-btn" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><input class="rd-scrub" type="range" min="0" max="1951.442" step="0.1" value="0" aria-label="Playhead (router seconds)"><span class="rd-speed" role="group" aria-label="Playback speed"><button type="button" data-s="1" aria-pressed="false">1×</button><button type="button" data-s="10" aria-pressed="true">10×</button><button type="button" data-s="30" aria-pressed="false">30×</button></span><span class="rd-hint">scroll or pinch to zoom</span></div>
+    <noscript><img class="rd-video" src="assets/route-tr/final.jpg" alt="TritonRoute's final routing of BoomCore"></noscript>
+  </div>
+  <script>window.RD_META_TR={"model":"ev","lazy":true,"video":false,"speed":10,"N":960,"fps":10,"tend":1951.442,"fend":19514,"labels":[[0.0,5.315,"Reading the design"],[5.315,225.929,"Pin access"],[225.929,231.303,"Reading the guides"],[231.303,266.749,"Track assignment"],[268.293,816.949,"Initial route"],[817.24,1394.814,"Repair iteration 1"],[1395.277,1784.578,"Repair iteration 2"],[1785.052,1931.706,"Repair iteration 3"],[1932.2,1946.444,"Repair iteration 4"],[1947.432,1951.442,"Writing the routes"]],"bands":["#9aa3ad","#b9a76a","#9aa3ad","#e0b83a","#f0cf5a","#d0d6de","#bcc4ce","#d0d6de","#bcc4ce","#c98c7c"],"chunks":[[230.0,240.0,"fl/000.bin",672250],[240.0,250.0,"fl/001.bin",812813],[250.0,260.0,"fl/002.bin",474417],[260.0,270.0,"fl/003.bin",475479],[360.0,370.0,"fl/004.bin",202554],[370.0,380.0,"fl/005.bin",14948],[480.0,490.0,"fl/006.bin",184935],[500.0,510.0,"fl/007.bin",13561],[620.0,630.0,"fl/008.bin",189545],[640.0,650.0,"fl/009.bin",12102],[780.0,790.0,"fl/010.bin",170539],[800.0,810.0,"fl/011.bin",12204],[810.0,820.0,"fl/012.bin",6993],[930.0,940.0,"fl/013.bin",135603],[950.0,960.0,"fl/014.bin",10812],[960.0,970.0,"fl/015.bin",438],[1070.0,1080.0,"fl/016.bin",123178],[1080.0,1090.0,"fl/017.bin",11747],[1100.0,1110.0,"fl/018.bin",11345],[1220.0,1230.0,"fl/019.bin",136157],[1240.0,1250.0,"fl/020.bin",9493],[1360.0,1370.0,"fl/021.bin",136135],[1380.0,1390.0,"fl/022.bin",9749],[1470.0,1480.0,"fl/023.bin",83844],[1480.0,1490.0,"fl/024.bin",8174],[1560.0,1570.0,"fl/025.bin",83536],[1580.0,1590.0,"fl/026.bin",7841],[1660.0,1670.0,"fl/027.bin",86218],[1670.0,1680.0,"fl/028.bin",7039],[1750.0,1760.0,"fl/029.bin",35072],[1760.0,1770.0,"fl/030.bin",51876],[1770.0,1780.0,"fl/031.bin",7715],[1810.0,1820.0,"fl/032.bin",10760],[1820.0,1830.0,"fl/033.bin",630],[1840.0,1850.0,"fl/034.bin",8665],[1850.0,1860.0,"fl/035.bin",882],[1890.0,1900.0,"fl/036.bin",14301],[1920.0,1930.0,"fl/037.bin",10069],[1930.0,1940.0,"fl/038.bin",1319],[1940.0,1950.0,"fl/039.bin",627]],"snapEvery":12,"counters":{"dt":1.0,"drc":[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,11999,11999,11999,11999,11999,11999,11999,11999,11999,11999,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,13023,24661,24661,24661,24661,24661,24661,24661,24661,24661,24661,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,25592,36884,36884,36884,36884,36884,36884,36884,36884,36884,36884,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,37565,48195,48195,48195,48195,48195,48195,48195,48195,48195,48195,48195,48884,48884,48884,48884,48884,48884,48884,48884,48884,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,61690,48396,48396,48396,48396,48396,48396,48396,48396,48396,48396,48396,48396,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,47302,36045,36045,36045,36045,36045,36045,36045,36045,36045,36045,36045,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,35101,21684,21684,21684,21684,21684,21684,21684,21684,21684,21684,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,20805,9885,9885,9885,9885,9885,9885,9885,9885,9885,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8965,8279,8279,8279,8279,8279,8279,8279,8279,8279,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,8219,7670,7670,7670,7670,7670,7670,7670,7670,7670,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7630,7072,7072,7072,7072,7072,7072,7072,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,7020,6317,6317,6317,6317,6317,6317,6317,6317,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,6281,4876,4876,4876,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,4801,3462,3462,3462,3462,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,3383,1731,1731,1731,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,1631,207,207,207,127,127,127,127,89,89,69,64,64,64,25,25,24,24,24,1,0,0,0,0,0,0],"work":[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,7,8,14,15,17,21,22,25,28,30,34,35,38,40,43,45,48,50,53,54,57,59,60,63,65,67,68,72,73,75,77,80,82,83,84,87,90,92,94,96,97,100,103,104,107,110,111,114,116,120,123,125,127,130,132,136,138,139,142,145,147,149,152,153,156,160,161,164,168,169,172,173,175,177,179,182,184,185,188,190,192,193,196,199,200,203,205,207,208,212,215,216,220,221,221,221,221,221,221,221,221,222,222,224,229,233,236,238,243,249,250,252,258,259,264,266,270,271,274,275,279,280,284,285,287,289,292,294,296,299,300,302,304,306,308,310,312,314,316,317,320,322,324,325,326,330,331,332,333,336,338,339,342,345,346,348,350,352,354,356,359,361,363,365,367,370,373,375,377,381,382,385,388,389,392,394,396,398,402,403,405,409,411,413,414,418,419,421,423,424,427,429,431,433,435,436,439,441,442,444,447,450,451,455,456,458,458,463,464,466,470,471,471,471,471,471,471,471,471,471,471,472,472,475,479,480,486,488,492,497,499,500,501,505,507,508,511,513,515,516,519,522,523,525,527,529,531,532,535,536,538,539,543,544,546,547,549,552,552,553,556,557,559,560,561,564,565,567,568,569,572,573,574,576,577,578,581,582,583,585,587,588,590,592,595,596,597,599,602,603,604,607,610,611,613,616,618,620,622,624,626,628,631,633,635,637,639,641,643,645,646,648,649,652,653,655,659,660,662,663,666,667,668,670,671,673,675,677,678,679,681,683,685,685,687,689,690,692,693,694,697,698,700,701,705,706,708,708,711,714,715,716,719,720,721,721,721,721,721,721,721,721,721,721,721,721,721,722,722,724,729,730,733,737,739,748,750,750,750,755,756,758,760,763,764,766,767,770,772,773,775,778,779,781,782,784,786,788,788,790,792,794,795,797,799,801,802,803,804,807,807,809,810,811,813,814,816,817,818,820,822,823,824,826,827,828,830,832,833,834,837,838,840,841,843,845,846,847,850,852,854,854,856,858,860,861,863,866,867,869,870,873,874,876,878,880,882,884,885,886,888,889,891,892,894,895,896,898,900,902,904,905,908,910,911,912,914,916,917,919,920,921,923,925,927,927,929,930,931,934,934,935,936,938,940,941,942,943,946,947,949,950,951,955,956,957,958,962,964,965,967,969,971,971,971,971,971,971,971,971,971,971,971,971,971,971,971,972,972,973,979,980,981,987,987,996,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,5,8,9,14,15,18,20,22,24,27,29,30,33,35,37,38,40,43,44,46,48,51,52,53,56,57,59,59,62,64,65,67,68,71,72,74,75,76,77,80,81,83,84,85,88,89,90,93,95,96,98,100,102,104,105,107,110,111,113,114,117,118,120,123,125,126,128,131,132,134,136,139,140,141,144,146,147,149,152,153,155,156,159,161,162,164,168,169,171,173,174,176,177,178,181,182,185,185,186,188,191,192,193,196,197,199,200,201,204,205,207,208,210,213,215,216,219,221,221,221,221,221,221,221,221,221,221,221,221,221,221,222,222,223,228,229,231,236,238,239,245,248,250,250,258,258,262,265,266,270,271,273,275,279,280,281,285,287,288,289,292,294,295,297,300,301,303,304,307,308,309,310,312,315,316,318,319,321,322,324,325,326,329,330,332,332,334,336,338,339,341,343,345,347,348,350,352,354,355,358,360,362,363,365,367,369,371,374,375,377,379,381,383,385,387,389,391,393,395,397,399,402,403,405,407,410,411,413,415,418,419,421,423,424,426,427,429,431,433,435,436,437,439,441,442,443,445,447,449,450,451,455,456,458,459,463,464,466,468,471,471,471,471,471,471,471,471,471,471,471,471,471,471,471,472,472,476,479,480,485,487,489,494,498,500,500,501,506,508,509,513,515,516,519,522,523,524,528,530,531,534,536,538,539,542,544,545,547,550,552,552,554,556,558,559,561,563,564,566,567,569,571,573,574,577,577,580,581,583,584,586,588,590,591,594,596,597,598,601,603,605,605,608,610,612,613,616,618,620,621,624,625,628,630,632,634,636,638,639,641,643,645,647,648,652,653,655,657,660,661,663,664,667,668,670,672,674,675,677,678,680,681,684,685,686,688,689,692,692,693,696,698,700,701,705,706,708,708,712,714,715,718,721,721,721,721,721,721,721,721,721,721,721,721,721,721,721,722,722,724,729,730,736,737,742,750,750,751,755,757,759,762,764,766,767,770,772,773,777,779,781,784,785,788,788,791,793,795,797,799,801,802,803,806,807,809,811,812,814,816,818,819,822,823,824,826,827,830,831,832,833,835,838,840,840,843,845,846,848,850,852,854,855,858,860,861,863,866,868,870,872,874,875,878,880,882,884,885,888,889,892,894,896,897,898,903,904,906,909,910,911,914,916,918,919,920,922,924,925,927,928,930,931,934,935,936,937,939,941,942,943,946,947,950,951,953,956,957,958,961,964,965,968,970,971,971,971,971,971,971,971,971,971,971,971,971,971,971,972,972,975,979,980,987,988,993,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,12,14,16,20,21,24,29,31,37,38,43,44,49,51,54,56,57,60,61,66,68,71,73,75,78,80,81,85,88,89,93,95,99,102,107,110,112,115,121,126,130,133,139,142,145,147,151,153,156,159,161,163,167,169,173,174,176,177,179,181,184,186,191,192,193,194,198,200,205,206,208,209,213,214,218,219,221,221,221,221,221,221,221,221,221,223,228,229,235,237,242,247,248,250,258,262,266,270,272,277,279,284,287,288,291,294,299,301,303,305,307,310,310,313,316,317,321,324,325,329,331,333,335,338,341,343,346,350,353,354,357,361,363,367,372,375,379,383,387,390,394,396,401,403,404,408,410,413,418,419,423,424,427,429,431,434,436,439,441,442,443,447,448,451,455,457,462,463,464,468,469,471,471,471,471,471,471,471,471,471,473,473,479,485,487,493,498,499,500,507,512,515,520,521,523,527,529,532,535,541,543,548,549,551,553,554,557,559,561,566,567,571,572,574,575,578,580,582,585,587,590,595,599,601,603,606,609,613,621,624,626,631,633,637,639,641,645,646,652,653,656,661,663,667,669,671,674,675,677,679,682,685,686,689,690,692,694,697,699,701,706,708,708,713,716,718,720,721,721,721,721,721,721,721,721,721,728,728,735,736,742,747,749,757,758,764,765,770,771,774,778,780,784,786,788,793,795,799,801,803,805,806,808,810,811,815,817,820,822,823,825,828,831,833,834,837,838,841,846,849,852,854,857,861,864,867,873,875,881,883,887,890,894,897,898,903,906,910,912,914,918,920,921,925,927,929,932,935,936,939,940,942,943,946,949,950,955,956,958,958,964,968,969,971,971,971,971,971,971,971,971,971,971,973,973,980,985,987,996,998,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,16,29,37,49,55,60,68,74,80,86,95,102,108,117,127,135,144,152,159,167,171,177,184,191,196,201,209,215,220,221,221,221,221,221,229,242,249,263,273,280,294,301,308,314,322,326,333,341,351,357,368,378,387,401,409,418,421,428,436,444,453,462,469,471,471,471,471,471,479,493,499,499,501,515,527,535,542,550,555,561,571,578,583,591,599,610,622,637,648,652,661,668,670,678,684,689,692,700,705,713,719,721,721,721,721,721,721,721,721,727,730,749,758,763,773,786,795,803,810,817,828,834,848,863,877,890,905,914,919,927,933,939,947,955,958,969,971,971,971,971,971,971,973,986,999,1000,1000,177,221,468,471,499,662,719,721,749,750,969,971,971,999,1000,1000,1000,1000,1000,1000]},"iterations":[{"iter":0,"t0":268.29,"t1":816.95,"violations":61690},{"iter":1,"t0":817.24,"t1":1394.81,"violations":8965},{"iter":2,"t0":1395.28,"t1":1784.58,"violations":6281},{"iter":3,"t0":1785.05,"t1":1931.71,"violations":127},{"iter":4,"t0":1932.2,"t1":1946.44,"violations":0}],"totals":{"board_events":3988193,"flash_runs":257372,"bytes":3598053}};</script>
+  <p class="cap" id="route-demo-tr-cap">Wall times on this machine, 16 threads (AMD EPYC 7702P): the blue-route run above took 48.6 s from reading the placed design to the routed DEF; TritonRoute's detailed route took 1,951 s, after 434 s of OpenROAD pin access and global routing that it needs first and that is not shown. The clock shows the router's real seconds at any speed. Violations are TritonRoute's own count as it works.</p>
 </div></section>
 
 <section class="band"><div class="in case">
